@@ -684,8 +684,8 @@ export default function App() {
                   {/* LEFT COLUMN (5 cols): Active Project Context + Agent Adapter Cards */}
                   <div className="xl:col-span-5 min-w-0 space-y-5">
                     {/* Summary / Context Card */}
-                    <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div className="bevel-card rounded-[14px] p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-[120px] flex-1">
                           <h2 className="text-[15px] font-bold text-[#f2f4f7]">Project Context</h2>
                           <p className="text-xs text-[#8b929c]">
@@ -704,10 +704,10 @@ export default function App() {
                         />
                       </div>
 
-                      <div className="bevel-card rounded-xl p-4 shadow-sm">
+                      <div className="border-t border-[#32353b] pt-4">
                         {projectDetail ? (
                           <>
-                            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#25282c]">
+                            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#32353b]">
                               <div>
                                 <span className="text-[11px] font-medium text-[#7d838c]">
                                   projects/{projectDetail.slug}/context.md
@@ -724,7 +724,7 @@ export default function App() {
                                 Save
                               </button>
                             </div>
-                            <div className="mb-3 space-y-2.5 pb-3 border-b border-[#25282c]">
+                            <div className="mb-3 space-y-2.5 pb-3 border-b border-[#32353b]">
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <div>
                                   <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
@@ -861,29 +861,27 @@ export default function App() {
                     </div>
 
                     {/* Bottom Quick Action Pill Banner */}
-                    <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-2">
-                      <div className="bevel-card rounded-lg px-4 py-3.5 flex items-center justify-between gap-3">
-                        <p className="text-xs font-semibold text-[#d1d5db]">
-                          Switching to Claude Chat or Gemini Web? Export a 1-click Context Pack.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => openView('bridge')}
-                          className="shrink-0 w-8 h-8 rounded-[8px] bevel-btn-dark text-[#d1d5db] hover:text-[#f2f4f7] flex items-center justify-center saas-transition"
-                          aria-label="Open Web Bridge"
-                        >
-                          <ArrowUpRight className="w-4 h-4" />
-                        </button>
-                      </div>
+                    <div className="bevel-card rounded-[14px] px-4 py-3.5 flex items-center justify-between gap-3">
+                      <p className="text-xs font-semibold text-[#d1d5db]">
+                        Switching to Claude Chat or Gemini Web? Export a 1-click Context Pack.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => openView('bridge')}
+                        className="shrink-0 w-8 h-8 rounded-[8px] bevel-btn-dark text-[#d1d5db] hover:text-[#f2f4f7] flex items-center justify-center saas-transition"
+                        aria-label="Open Web Bridge"
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
 
-                  {/* RIGHT COLUMN (7 cols): 3-Card Status Strip + Handoff Activity Table */}
+                  {/* RIGHT COLUMN (7 cols): Workspace Activity + Handoff Activity Table */}
                   <div className="xl:col-span-7 min-w-0 space-y-5">
-                    {/* 3-Card Activity & Network Strip */}
-                    <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
+                    {/* Workspace Activity Single Card */}
+                    <div className="bevel-card rounded-[14px] overflow-hidden">
+                      <div className="p-5 pb-4 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
                           <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                             Workspace Activity
                           </h2>
@@ -894,24 +892,22 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => openView('collab')}
-                          className="w-9 h-9 rounded-[9px] bevel-btn-dark text-[#d1d5db] hover:text-[#f2f4f7] flex items-center justify-center saas-transition"
+                          className="shrink-0 w-9 h-9 rounded-[9px] bevel-btn-dark text-[#d1d5db] hover:text-[#f2f4f7] flex items-center justify-center saas-transition"
                           title="Open Collaboration Board"
                         >
                           <ArrowUpRight className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        {/* Card 1: Projects & Tasks */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 border-t border-[#32353b] divide-y sm:divide-y-0 sm:divide-x divide-[#32353b]">
+                        {/* Metric 1: Projects & Tasks */}
                         <button
                           type="button"
                           onClick={() => openView('collab')}
-                          className="bevel-card rounded-xl p-4 text-left shadow-sm hover:shadow-md saas-transition flex flex-col justify-between min-h-[148px]"
+                          className="p-4 sm:p-5 text-left hover:bg-[#2e3032] saas-transition flex flex-col justify-between min-h-[124px]"
                         >
                           <div className="flex items-center gap-2 text-xs font-semibold text-[#a1a7b0]">
-                            <span className="w-7 h-7 rounded-lg bg-[#191b1d] border border-[#25282c] flex items-center justify-center text-[#d1d5db]">
-                              <FolderGit2 className="w-3.5 h-3.5" />
-                            </span>
+                            <FolderGit2 className="w-4 h-4 text-[#d1d5db]" />
                             <span>Active Tasks</span>
                           </div>
                           <div>
@@ -922,16 +918,14 @@ export default function App() {
                           </div>
                         </button>
 
-                        {/* Card 2: Shared Skills */}
+                        {/* Metric 2: Shared Skills */}
                         <button
                           type="button"
                           onClick={() => openView('sync')}
-                          className="bevel-card rounded-xl p-4 text-left shadow-sm hover:shadow-md saas-transition flex flex-col justify-between min-h-[148px]"
+                          className="p-4 sm:p-5 text-left hover:bg-[#2e3032] saas-transition flex flex-col justify-between min-h-[124px]"
                         >
                           <div className="flex items-center gap-2 text-xs font-semibold text-[#a1a7b0]">
-                            <span className="w-7 h-7 rounded-lg bg-[#191b1d] border border-[#25282c] flex items-center justify-center text-[#d1d5db]">
-                              <Layers className="w-3.5 h-3.5" />
-                            </span>
+                            <Layers className="w-4 h-4 text-[#d1d5db]" />
                             <span>Vault Skills</span>
                           </div>
                           <div>
@@ -942,22 +936,18 @@ export default function App() {
                           </div>
                         </button>
 
-                        {/* Card 3: Dark Indigo Featured Card — On-Demand Tunnel */}
+                        {/* Metric 3: On-Demand Tunnel */}
                         <button
                           type="button"
                           onClick={() => openView('bridge')}
-                          className="bg-[#191b1d] border border-[#2e3136] text-[#f2f4f7] rounded-xl p-4 text-left shadow-md hover:brightness-110 saas-transition flex flex-col justify-between min-h-[148px]"
+                          className="p-4 sm:p-5 text-left hover:bg-[#2e3032] saas-transition flex flex-col justify-between min-h-[124px]"
                         >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-[#f2f4f7]">
-                              <span className="w-7 h-7 rounded-full bevel-card flex items-center justify-center">
-                                <Globe className="w-3.5 h-3.5 text-amber-400" />
-                              </span>
-                              <span>Public Tunnel</span>
-                            </div>
+                          <div className="flex items-center gap-2 text-xs font-semibold text-[#f2f4f7]">
+                            <Globe className={`w-4 h-4 ${tunnel.active ? 'text-[#a9ff9d]' : 'text-amber-500'}`} />
+                            <span>Public Tunnel</span>
                           </div>
                           <div>
-                            <p className="text-xl font-bold">
+                            <p className="text-xl font-bold text-[#f2f4f7]">
                               {tunnel.active ? 'Active' : 'Private Only'}
                             </p>
                             <p className="text-[11px] text-[#a1a7b0] mt-1">
@@ -971,8 +961,8 @@ export default function App() {
                     </div>
 
                     {/* Recent Handoff Notes & Activity Table */}
-                    <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                      <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="bevel-card rounded-[14px] overflow-hidden">
+                      <div className="p-5 pb-4 flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                             Recent Agent Handoffs
@@ -993,7 +983,7 @@ export default function App() {
                         </button>
                       </div>
 
-                      <div className="bevel-card rounded-xl overflow-hidden shadow-sm">
+                      <div className="border-t border-[#32353b]">
                         {allNotes.length === 0 ? (
                           <div className="p-8 text-center">
                             <p className="text-sm font-semibold text-[#d1d5db]">
@@ -1001,7 +991,7 @@ export default function App() {
                             </p>
                             <p className="text-xs text-[#8b929c] mt-1">
                               When an agent calls{' '}
-                              <code className="bg-[#111315] border border-[#25282c] px-1.5 py-0.5 rounded">
+                              <code className="rounded bevel-well px-1.5 py-0.5 font-mono text-[11px]">
                                 leave_handoff_note
                               </code>{' '}
                               or you post one in Collaboration, it appears here.
@@ -1010,23 +1000,23 @@ export default function App() {
                         ) : (
                           <div className="overflow-x-auto">
                             <table className="w-full min-w-[460px] sm:min-w-0 table-fixed text-left text-xs">
-                              <thead className="border-b border-[#25282c] text-[11px] text-[#7d838c] font-semibold">
+                              <thead className="border-b border-[#32353b] text-[11px] text-[#7d838c] font-semibold">
                                 <tr>
-                                  <th className="py-3 px-3">Agent &amp; Note</th>
+                                  <th className="py-3 pl-5 pr-3">Agent &amp; Note</th>
                                   <th className="py-3 px-3 w-[116px]">Project</th>
                                   <th className="py-3 px-3 w-[96px]">Author</th>
-                                  <th className="py-3 px-3 w-[100px] whitespace-nowrap text-right">
+                                  <th className="py-3 pl-3 pr-5 w-[100px] whitespace-nowrap text-right">
                                     Time
                                   </th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-[#25282c]">
+                              <tbody className="divide-y divide-[#32353b]">
                                 {allNotes.slice(0, 6).map((note) => (
                                   <tr
                                     key={note.id}
-                                    className="hover:bg-[#111315] saas-transition"
+                                    className="hover:bg-[#2e3032] saas-transition"
                                   >
-                                    <td className="py-3 px-3 min-w-0">
+                                    <td className="py-3 pl-5 pr-3 min-w-0">
                                       <p
                                         className="font-semibold text-[#f2f4f7] truncate"
                                         title={note.title}
@@ -1056,7 +1046,7 @@ export default function App() {
                                         {note.authorAgent}
                                       </span>
                                     </td>
-                                    <td className="py-3 px-3 text-right text-[#8b929c] whitespace-nowrap">
+                                    <td className="py-3 pl-3 pr-5 text-right text-[#8b929c] whitespace-nowrap">
                                       {new Date(note.createdAt).toLocaleDateString()}
                                     </td>
                                   </tr>
@@ -1115,56 +1105,49 @@ export default function App() {
 
                   {/* Summary Strip */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-4">
-                      <div className="bevel-card rounded-lg p-4 shadow-sm">
-                        <span className="text-xs font-semibold text-[#8b929c]">
-                          Auto-Detected Agents
-                        </span>
-                        <p className="mt-2 text-2xl font-bold text-[#f2f4f7]">
-                          {connectedAgents.length}
-                        </p>
-                        <p className="text-[11px] text-emerald-700 mt-0.5">
-                          {activeNowCount} active in last 15 min
-                        </p>
-                      </div>
+                    <div className="bevel-card rounded-[14px] p-5">
+                      <span className="text-xs font-semibold text-[#8b929c]">
+                        Auto-Detected Agents
+                      </span>
+                      <p className="mt-2 text-2xl font-bold text-[#f2f4f7]">
+                        {connectedAgents.length}
+                      </p>
+                      <p className="text-[11px] text-[#a9ff9d] mt-0.5">
+                        {activeNowCount} active in last 15 min
+                      </p>
                     </div>
 
-                    <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-4">
-                      <div className="bevel-card rounded-lg p-4 shadow-sm">
-                        <span className="text-xs font-semibold text-[#8b929c]">
-                          Total MCP Requests
-                        </span>
-                        <p className="mt-2 text-2xl font-bold text-[#f2f4f7]">{totalReqs}</p>
-                        <p className="text-[11px] text-[#8b929c] mt-0.5">
-                          Recorded across all devices
-                        </p>
-                      </div>
+                    <div className="bevel-card rounded-[14px] p-5">
+                      <span className="text-xs font-semibold text-[#8b929c]">
+                        Total MCP Requests
+                      </span>
+                      <p className="mt-2 text-2xl font-bold text-[#f2f4f7]">{totalReqs}</p>
+                      <p className="text-[11px] text-[#8b929c] mt-0.5">
+                        Recorded across all devices
+                      </p>
                     </div>
 
-                    <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-4">
-                      <div className="bg-[#191b1d] border border-[#2e3136] text-[#f2f4f7] rounded-lg p-4 shadow-sm">
-                        <span className="text-xs font-semibold text-[#a1a7b0]">
-                          Transport Breakdown
-                        </span>
-                        <p className="mt-2 text-2xl font-bold">
-                          {connectedAgents.length - viaTunnelCount} Private · {viaTunnelCount}{' '}
-                          Tunnel
-                        </p>
-                        <p className="text-[11px] text-[#a1a7b0] mt-0.5">
-                          Tailnet / LAN vs On-Demand Tunnel
-                        </p>
-                      </div>
+                    <div className="bevel-card rounded-[14px] p-5 text-[#f2f4f7]">
+                      <span className="text-xs font-semibold text-[#a1a7b0]">
+                        Transport Breakdown
+                      </span>
+                      <p className="mt-2 text-2xl font-bold">
+                        {connectedAgents.length - viaTunnelCount} Private · {viaTunnelCount} Tunnel
+                      </p>
+                      <p className="text-[11px] text-[#a1a7b0] mt-0.5">
+                        Tailnet / LAN vs On-Demand Tunnel
+                      </p>
                     </div>
                   </div>
 
                   {/* Connected Agents Grid */}
-                  <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-4">
+                  <section className="space-y-3">
                     <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                       Registered Agents & Devices ({connectedAgents.length})
                     </h2>
 
                     {connectedAgents.length === 0 ? (
-                      <div className="bevel-card rounded-xl p-8 text-center shadow-sm">
+                      <div className="bevel-card rounded-[14px] p-8 text-center">
                         <p className="text-sm font-bold text-[#f2f4f7]">
                           No agents connected yet
                         </p>
@@ -1191,7 +1174,7 @@ export default function App() {
                           return (
                             <div
                               key={ag.id}
-                              className="bevel-card rounded-xl p-5 shadow-sm flex flex-col justify-between gap-3"
+                              className="bevel-card rounded-[14px] p-5 flex flex-col justify-between gap-3"
                             >
                               <div>
                                 <div className="flex items-start justify-between gap-2">
@@ -1230,7 +1213,7 @@ export default function App() {
                                   <span className="rounded-full bg-[#383e37] text-[#a5d99e] px-2.5 py-0.5 font-semibold">
                                     via: {ag.via}
                                   </span>
-                                  <span className="rounded-lg bg-[#111315] border border-[#25282c] text-[#d1d5db] px-2.5 py-0.5 font-semibold">
+                                  <span className="rounded-lg bevel-well text-[#d1d5db] px-2.5 py-0.5 font-semibold">
                                     {ag.requestCount === 1
                                       ? '1 request'
                                       : `${ag.requestCount} requests`}
@@ -1248,7 +1231,7 @@ export default function App() {
                                 </div>
 
                                 {agentLogs.length > 0 && (
-                                  <div className="mt-3 pt-3 border-t border-[#25282c] space-y-1">
+                                  <div className="mt-3 pt-3 border-t border-[#32353b] space-y-1">
                                     <p className="text-[10px] font-bold uppercase tracking-wider text-[#7d838c]">
                                       Recent Activity
                                     </p>
@@ -1267,7 +1250,7 @@ export default function App() {
                                 )}
                               </div>
 
-                              <div className="pt-2 border-t border-[#25282c] flex items-center justify-between text-[11px] text-[#7d838c]">
+                              <div className="pt-2 border-t border-[#32353b] flex items-center justify-between text-[11px] text-[#7d838c]">
                                 <span>First: {new Date(ag.firstSeen).toLocaleDateString()}</span>
                                 <span>Last: {new Date(ag.lastSeen).toLocaleString()}</span>
                               </div>
@@ -1276,17 +1259,17 @@ export default function App() {
                         })}
                       </div>
                     )}
-                  </div>
+                  </section>
 
                   {/* Live Global Activity Feed */}
-                  <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-3">
-                    <div className="flex items-center gap-2">
+                  <div className="bevel-card rounded-[14px] overflow-hidden">
+                    <div className="p-5 pb-4 flex items-center gap-2">
                       <Activity className="w-4 h-4 text-[#ffee98]" />
                       <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                         Live Agent Activity Log ({auditLogs.length})
                       </h2>
                     </div>
-                    <div className="bevel-card rounded-xl overflow-hidden shadow-sm">
+                    <div className="border-t border-[#32353b]">
                       {auditLogs.length === 0 ? (
                         <p className="p-6 text-xs text-[#8b929c] text-center">
                           No agent activity recorded yet.
@@ -1294,19 +1277,19 @@ export default function App() {
                       ) : (
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
-                            <thead className="border-b border-[#25282c] text-[11px] text-[#7d838c] font-semibold">
+                            <thead className="border-b border-[#32353b] text-[11px] text-[#7d838c] font-semibold">
                               <tr>
-                                <th className="py-2.5 px-4">Actor</th>
+                                <th className="py-2.5 pl-5 pr-4">Actor</th>
                                 <th className="py-2.5 px-4">Action</th>
                                 <th className="py-2.5 px-4">Resource</th>
                                 <th className="py-2.5 px-4">Via</th>
-                                <th className="py-2.5 px-4 text-right">Time</th>
+                                <th className="py-2.5 pl-4 pr-5 text-right">Time</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#25282c]">
+                            <tbody className="divide-y divide-[#32353b]">
                               {auditLogs.slice(0, 15).map((log) => (
-                                <tr key={log.id} className="hover:bg-[#111315] border border-[#25282c]/60">
-                                  <td className="py-2.5 px-4 font-semibold text-[#f2f4f7]">
+                                <tr key={log.id} className="hover:bg-[#2e3032] saas-transition">
+                                  <td className="py-2.5 pl-5 pr-4 font-semibold text-[#f2f4f7]">
                                     {log.actor}
                                   </td>
                                   <td className="py-2.5 px-4 font-mono text-[11px] text-[#ffee98]">
@@ -1314,11 +1297,11 @@ export default function App() {
                                   </td>
                                   <td className="py-2.5 px-4 text-[#a1a7b0]">{log.resource}</td>
                                   <td className="py-2.5 px-4">
-                                    <span className="rounded-lg bg-[#111315] border border-[#25282c] px-2 py-0.5 text-[10px] font-semibold text-[#a1a7b0]">
+                                    <span className="rounded-lg bevel-well px-2 py-0.5 text-[10px] font-semibold text-[#a1a7b0]">
                                       {log.via}
                                     </span>
                                   </td>
-                                  <td className="py-2.5 px-4 text-right text-[#7d838c] whitespace-nowrap">
+                                  <td className="py-2.5 pl-4 pr-5 text-right text-[#7d838c] whitespace-nowrap">
                                     {new Date(log.timestamp).toLocaleTimeString()}
                                   </td>
                                 </tr>
@@ -1386,158 +1369,154 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                   {/* Left: 1 Universal MCP Connector */}
-                  <div className="lg:col-span-7 min-w-0 bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-4">
-                    <div className="bevel-card rounded-xl p-5 shadow-sm space-y-4 min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <h2 className="text-base font-bold text-[#f2f4f7]">
-                            Universal MCP Endpoint
-                          </h2>
-                          <p className="text-xs text-[#8b929c]">
-                            Paste into any MCP-compatible agent. No per-agent adapter required.
-                          </p>
-                        </div>
-                        <div
-                          role="tablist"
-                          aria-label="Snippet format"
-                          className="inline-flex rounded-[10px] bevel-well p-1 gap-1"
-                        >
-                          {(['json', 'yaml'] as const).map((fmt) => {
-                            const active = snippetFormat === fmt;
-                            return (
-                              <button
-                                key={fmt}
-                                type="button"
-                                role="tab"
-                                aria-selected={active}
-                                onClick={() => setSnippetFormat(fmt)}
-                                className={`rounded-[7px] px-3 py-1 text-[11px] font-semibold uppercase saas-transition ${
-                                  active
-                                    ? 'bevel-pill-active text-[#f2f4f7]'
-                                    : 'border border-transparent text-[#7d838c] hover:text-[#f2f4f7]'
-                                }`}
-                              >
-                                {fmt}
-                              </button>
-                            );
-                          })}
-                        </div>
+                  <div className="lg:col-span-7 self-start min-w-0 bevel-card rounded-[14px] p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-base font-bold text-[#f2f4f7]">
+                          Universal MCP Endpoint
+                        </h2>
+                        <p className="text-xs text-[#8b929c]">
+                          Paste into any MCP-compatible agent. No per-agent adapter required.
+                        </p>
                       </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
-                            Server MCP URL (auto-follows VPS / Tailscale / LAN origin)
-                          </label>
-                          <input
-                            type="text"
-                            value={connectorUrl}
-                            onChange={(e) => setConnectorUrl(e.target.value)}
-                            className="w-full rounded-[9px] bevel-well px-3 py-2 font-mono text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
-                            Device / Profile Label (optional)
-                          </label>
-                          <input
-                            type="text"
-                            value={connectorIdentity}
-                            onChange={(e) => setConnectorIdentity(e.target.value)}
-                            placeholder="e.g. antigravity@laptop or hermes:work"
-                            className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
-                            Tag Scope Filter (optional)
-                          </label>
-                          <input
-                            type="text"
-                            value={connectorTags}
-                            onChange={(e) => setConnectorTags(e.target.value)}
-                            placeholder="e.g. work, backend"
-                            className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
-                          />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
-                            Persona Profile (optional)
-                          </label>
-                          <BevelSelect
-                            ariaLabel="Persona Profile"
-                            variant="well"
-                            value={connectorPersona}
-                            onChange={(val) => setConnectorPersona(val)}
-                            options={[
-                              { value: '', label: 'None (global profile only)' },
-                              ...personas.map((per) => ({ value: per.name, label: per.name })),
-                            ]}
-                          />
-                        </div>
+                      <div
+                        role="tablist"
+                        aria-label="Snippet format"
+                        className="inline-flex rounded-[10px] bevel-well p-1 gap-1"
+                      >
+                        {(['json', 'yaml'] as const).map((fmt) => {
+                          const active = snippetFormat === fmt;
+                          return (
+                            <button
+                              key={fmt}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => setSnippetFormat(fmt)}
+                              className={`rounded-[7px] px-3 py-1 text-[11px] font-semibold uppercase saas-transition ${
+                                active
+                                  ? 'bevel-pill-active text-[#f2f4f7]'
+                                  : 'border border-transparent text-[#7d838c] hover:text-[#f2f4f7]'
+                              }`}
+                            >
+                              {fmt}
+                            </button>
+                          );
+                        })}
                       </div>
+                    </div>
 
-                      {/* Copyable Final URL */}
-                      <div className="rounded-xl bg-[#191b1d] border border-[#2e3136] text-[#f2f4f7] p-3.5 flex items-center justify-between gap-2 min-w-0">
-                        <code className="min-w-0 flex-1 break-all font-mono text-[11px] text-emerald-300">
-                          {universalMcpUrl}
-                        </code>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
+                          Server MCP URL (auto-follows VPS / Tailscale / LAN origin)
+                        </label>
+                        <input
+                          type="text"
+                          value={connectorUrl}
+                          onChange={(e) => setConnectorUrl(e.target.value)}
+                          className="w-full rounded-[9px] bevel-well px-3 py-2 font-mono text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
+                          Device / Profile Label (optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={connectorIdentity}
+                          onChange={(e) => setConnectorIdentity(e.target.value)}
+                          placeholder="e.g. antigravity@laptop or hermes:work"
+                          className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
+                          Tag Scope Filter (optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={connectorTags}
+                          onChange={(e) => setConnectorTags(e.target.value)}
+                          placeholder="e.g. work, backend"
+                          className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
+                          Persona Profile (optional)
+                        </label>
+                        <BevelSelect
+                          ariaLabel="Persona Profile"
+                          variant="well"
+                          value={connectorPersona}
+                          onChange={(val) => setConnectorPersona(val)}
+                          options={[
+                            { value: '', label: 'None (global profile only)' },
+                            ...personas.map((per) => ({ value: per.name, label: per.name })),
+                          ]}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Copyable Final URL */}
+                    <div className="rounded-[10px] bevel-well text-[#f2f4f7] p-3 flex items-center justify-between gap-2 min-w-0">
+                      <code className="min-w-0 flex-1 break-all font-mono text-[11px] text-[#a9ff9d]">
+                        {universalMcpUrl}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => copyText('universal-url', universalMcpUrl)}
+                        className="shrink-0 whitespace-nowrap rounded-[8px] bevel-btn-dark px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1 saas-transition"
+                      >
+                        {copiedKey === 'universal-url' ? (
+                          <Check className="w-3.5 h-3.5 text-[#a9ff9d]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedKey === 'universal-url' ? 'Copied' : 'Copy URL'}
+                      </button>
+                    </div>
+
+                    {/* Copyable JSON / YAML Snippet */}
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-[#8b929c] min-w-0">
+                          Universal {snippetFormat.toUpperCase()} Config Snippet
+                        </span>
                         <button
                           type="button"
-                          onClick={() => copyText('universal-url', universalMcpUrl)}
-                          className="shrink-0 whitespace-nowrap rounded-[8px] bevel-btn-dark px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1 saas-transition"
+                          onClick={() => copyText('universal-snippet', universalSnippet)}
+                          className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-3 py-1.5 text-[11px] font-medium flex items-center gap-1 whitespace-nowrap shrink-0 saas-transition"
                         >
-                          {copiedKey === 'universal-url' ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-300" />
+                          {copiedKey === 'universal-snippet' ? (
+                            <Check className="w-3 h-3" />
                           ) : (
-                            <Copy className="w-3.5 h-3.5" />
+                            <Copy className="w-3 h-3" />
                           )}
-                          {copiedKey === 'universal-url' ? 'Copied' : 'Copy URL'}
+                          {copiedKey === 'universal-snippet' ? 'Copied' : 'Copy Snippet'}
                         </button>
                       </div>
-
-                      {/* Copyable JSON / YAML Snippet */}
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold text-[#8b929c] min-w-0">
-                            Universal {snippetFormat.toUpperCase()} Config Snippet
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => copyText('universal-snippet', universalSnippet)}
-                            className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-3 py-1.5 text-[11px] font-medium flex items-center gap-1 whitespace-nowrap shrink-0 saas-transition"
-                          >
-                            {copiedKey === 'universal-snippet' ? (
-                              <Check className="w-3 h-3" />
-                            ) : (
-                              <Copy className="w-3 h-3" />
-                            )}
-                            {copiedKey === 'universal-snippet' ? 'Copied' : 'Copy Snippet'}
-                          </button>
-                        </div>
-                        <pre className="min-w-0 max-w-full rounded-xl bg-[#111315] border border-[#25282c] p-3 font-mono text-[11px] text-[#f2f4f7] overflow-x-auto">
-                          {universalSnippet}
-                        </pre>
-                      </div>
+                      <pre className="min-w-0 max-w-full rounded-[10px] bevel-well p-3 font-mono text-[11px] text-[#f2f4f7] overflow-x-auto">
+                        {universalSnippet}
+                      </pre>
                     </div>
                   </div>
 
                   {/* Right: Auto-Detected Connected Agents Registry */}
-                  <div className="lg:col-span-5 min-w-0 bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h2 className="text-[15px] font-bold text-[#f2f4f7]">
-                          Auto-Detected Agents ({connectedAgents.length})
-                        </h2>
-                        <p className="text-xs text-[#8b929c]">
-                          Automatically discovered from MCP client handshake.
-                        </p>
-                      </div>
+                  <div className="lg:col-span-5 min-w-0 bevel-card rounded-[14px] p-5 space-y-3">
+                    <div>
+                      <h2 className="text-[15px] font-bold text-[#f2f4f7]">
+                        Auto-Detected Agents ({connectedAgents.length})
+                      </h2>
+                      <p className="text-xs text-[#8b929c]">
+                        Automatically discovered from MCP client handshake.
+                      </p>
                     </div>
 
-                    <div className="bevel-card rounded-xl p-4 shadow-sm min-w-0">
+                    <div className="border-t border-[#32353b]">
                       {connectedAgents.length === 0 ? (
                         <div className="py-8 text-center">
                           <p className="text-xs font-semibold text-[#d1d5db]">
@@ -1549,7 +1528,7 @@ export default function App() {
                           </p>
                         </div>
                       ) : (
-                        <ul className="divide-y divide-[#25282c]">
+                        <ul className="divide-y divide-[#32353b]">
                           {connectedAgents.map((ag) => (
                             <li key={ag.id} className="py-3 flex items-start justify-between gap-2">
                               <div className="min-w-0">
@@ -1604,7 +1583,7 @@ export default function App() {
                 </div>
 
                 {/* Generic Local Skills Folder Sync (works with ANY agent) */}
-                <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-4">
+                <div className="bevel-card rounded-[14px] p-5 space-y-4">
                   <div>
                     <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                       Universal Skills Sync & Vault Library ({skills.length})
@@ -1615,7 +1594,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="bevel-card rounded-xl p-4 shadow-sm space-y-3">
+                  <div className="space-y-3">
                     <div className="flex flex-wrap gap-2">
                       <input
                         type="text"
@@ -1650,7 +1629,7 @@ export default function App() {
                     </div>
 
                     {syncPreview && (
-                      <div className="rounded-xl bg-[#111315] border border-[#25282c] p-3 text-xs">
+                      <div className="rounded-[10px] bevel-well p-3 text-xs">
                         <p className="font-bold text-[#f2f4f7]">
                           {syncPreview.dryRun ? 'Dry Run' : 'Applied'}: {syncPreview.direction} (
                           {syncPreview.actions.length} skill(s))
@@ -1676,7 +1655,7 @@ export default function App() {
                         click Import.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-[#25282c] pt-2">
+                      <ul className="border-t border-[#32353b] divide-y divide-[#32353b]">
                         {skills.map((s) => (
                           <li key={s.name} className="py-2.5 flex items-center justify-between">
                             <div>
@@ -1686,7 +1665,7 @@ export default function App() {
                               </p>
                             </div>
                             {s.sourceAgent && (
-                              <span className="rounded-lg bg-[#111315] border border-[#25282c] px-2.5 py-0.5 text-[11px] font-semibold text-[#a1a7b0]">
+                              <span className="rounded-lg bevel-well px-2.5 py-0.5 text-[11px] font-semibold text-[#a1a7b0]">
                                 {s.sourceAgent}
                               </span>
                             )}
@@ -1716,15 +1695,15 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                   {/* Add / Update Credential Form */}
-                  <div className="lg:col-span-5 bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                    <h2 className="text-[15px] font-bold text-[#f2f4f7] mb-3">
+                  <div className="lg:col-span-5 self-start bevel-card rounded-[14px] p-5 space-y-3">
+                    <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                       Add / Update Credential
                     </h2>
                     <form
                       onSubmit={(e) => void handleSaveCredential(e)}
-                      className="bevel-card rounded-xl p-4 shadow-sm space-y-2.5"
+                      className="space-y-2.5"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
@@ -1782,18 +1761,18 @@ export default function App() {
                   </div>
 
                   {/* Stored Credentials List */}
-                  <div className="lg:col-span-7 bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-3">
+                  <div className="lg:col-span-7 bevel-card rounded-[14px] p-5 space-y-3">
                     <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                       Stored Credentials ({credentials.length})
                     </h2>
-                    <div className="bevel-card rounded-xl p-4 shadow-sm">
+                    <div className="border-t border-[#32353b]">
                       {credentials.length === 0 ? (
                         <p className="text-xs text-[#8b929c] py-8 text-center">
                           No credentials stored yet. Add an API key on the left or let a connected
                           agent save one via <code>store_credential</code>.
                         </p>
                       ) : (
-                        <ul className="divide-y divide-[#25282c]">
+                        <ul className="divide-y divide-[#32353b]">
                           {credentials.map((c) => {
                             const revealed = revealedSecrets[c.name];
                             return (
@@ -1808,7 +1787,7 @@ export default function App() {
                                         ({c.name})
                                       </span>
                                       {c.envVar && (
-                                        <span className="rounded-lg bg-[#111315] border border-[#25282c] px-2 py-0.5 font-mono text-[10px] text-[#d1d5db]">
+                                        <span className="rounded-lg bevel-well px-2 py-0.5 font-mono text-[10px] text-[#d1d5db]">
                                           {c.envVar}
                                         </span>
                                       )}
@@ -1876,8 +1855,8 @@ export default function App() {
             {/* VIEW 4: WEB BRIDGE & ON-DEMAND TUNNEL                         */}
             {/* ============================================================= */}
             {view === 'bridge' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-5 min-w-0">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-5 self-start min-w-0">
                   <div className="bevel-card text-[#f2f4f7] rounded-[14px] p-5 min-w-0">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#a1a7b0]">
@@ -1964,22 +1943,22 @@ export default function App() {
                       </div>
                     ) : (
                       <div className="mt-4 space-y-3">
-                        <div className="rounded-xl bevel-card p-3 text-xs min-w-0">
+                        <div className="rounded-[10px] bevel-well p-3 text-xs min-w-0">
                           <p className="text-[#a1a7b0] text-[11px]">
                             Remote MCP URL (Claude Chat & Gemini Web):
                           </p>
                           <div className="mt-1 flex items-center justify-between gap-2 min-w-0">
-                            <code className="min-w-0 flex-1 break-all text-emerald-300 text-[11px]">
+                            <code className="min-w-0 flex-1 break-all text-[#a9ff9d] text-[11px]">
                               {remoteMcpUrl}
                             </code>
                             <button
                               type="button"
                               onClick={() => copyText('mcp', remoteMcpUrl)}
-                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-[8px] bevel-btn-dark"
                               title="Copy Remote MCP URL"
                             >
                               {copiedKey === 'mcp' ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-300" />
+                                <Check className="w-3.5 h-3.5 text-[#a9ff9d]" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -1987,7 +1966,7 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bevel-card p-3 text-xs min-w-0">
+                        <div className="rounded-[10px] bevel-well p-3 text-xs min-w-0">
                           <p className="text-[#a1a7b0] text-[11px]">
                             Base MCP URL + Bearer Token (Setelan Tambahan / Header):
                           </p>
@@ -1998,28 +1977,28 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => copyText('mcp-base', `${tunnel.publicUrl}/mcp`)}
-                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-[8px] bevel-btn-dark"
                               title="Copy Base MCP URL"
                             >
                               {copiedKey === 'mcp-base' ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-300" />
+                                <Check className="w-3.5 h-3.5 text-[#a9ff9d]" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
                             </button>
                           </div>
-                          <div className="mt-1.5 flex items-center justify-between gap-2 min-w-0 border-t border-white/10 pt-1.5">
-                            <code className="min-w-0 flex-1 break-all text-amber-300 text-[11px]">
+                          <div className="mt-1.5 flex items-center justify-between gap-2 min-w-0 border-t border-[#32353b] pt-1.5">
+                            <code className="min-w-0 flex-1 break-all text-[#ffee98] text-[11px]">
                               Bearer {tunnel.token}
                             </code>
                             <button
                               type="button"
                               onClick={() => copyText('bearer', `Bearer ${tunnel.token}`)}
-                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-[8px] bevel-btn-dark"
                               title="Copy Authorization Bearer Header"
                             >
                               {copiedKey === 'bearer' ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-300" />
+                                <Check className="w-3.5 h-3.5 text-[#a9ff9d]" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -2027,7 +2006,7 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bevel-card p-3 text-xs min-w-0">
+                        <div className="rounded-[10px] bevel-well p-3 text-xs min-w-0">
                           <p className="text-[#a1a7b0] text-[11px]">
                             Ephemeral Markdown Context URL (Fallback / Gems):
                           </p>
@@ -2038,11 +2017,11 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => copyText('share', shareUrl)}
-                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-[8px] bevel-btn-dark"
                               title="Copy Ephemeral Share URL"
                             >
                               {copiedKey === 'share' ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-300" />
+                                <Check className="w-3.5 h-3.5 text-[#a9ff9d]" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -2063,94 +2042,92 @@ export default function App() {
                 </div>
 
                 {/* Context Pack Generator */}
-                <div className="lg:col-span-7 min-w-0 bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                  <div className="bevel-card rounded-xl p-5 shadow-sm min-w-0">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2 className="text-base font-bold text-[#f2f4f7]">
-                          Context Pack (Claude Chat & Gemini Web)
-                        </h2>
-                        <p className="text-xs text-[#8b929c]">
-                          Copy or download Markdown snapshot for Claude Projects or Gemini Gems.
-                        </p>
-                      </div>
-
-                      <div
-                        role="tablist"
-                        aria-label="Export target"
-                        className="inline-flex rounded-[10px] bevel-well p-1 gap-1"
-                      >
-                        {(['claude', 'gemini'] as const).map((t) => {
-                          const active = exportTarget === t;
-                          return (
-                            <button
-                              key={t}
-                              type="button"
-                              role="tab"
-                              aria-selected={active}
-                              onClick={() => setExportTarget(t)}
-                              className={`rounded-[7px] px-3.5 py-1.5 text-xs font-medium saas-transition ${
-                                active
-                                  ? 'bevel-pill-active text-[#f2f4f7]'
-                                  : 'border border-transparent text-[#7d838c] hover:text-[#f2f4f7]'
-                              }`}
-                            >
-                              {t === 'claude' ? 'Claude Chat' : 'Gemini Web / Gems'}
-                            </button>
-                          );
-                        })}
-                      </div>
+                <div className="lg:col-span-7 min-w-0 bevel-card rounded-[14px] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-base font-bold text-[#f2f4f7]">
+                        Context Pack (Claude Chat & Gemini Web)
+                      </h2>
+                      <p className="text-xs text-[#8b929c]">
+                        Copy or download Markdown snapshot for Claude Projects or Gemini Gems.
+                      </p>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <BevelSelect
-                        ariaLabel="Context Pack Project"
-                        variant="toolbar"
-                        value={selectedSlug}
-                        onChange={(val) => setSelectedSlug(val)}
-                        options={[
-                          { value: '', label: 'All Projects Overview' },
-                          ...projects.map((p) => ({
-                            value: p.slug,
-                            label: `Project: ${p.name}`,
-                          })),
-                        ]}
-                        className="min-w-[200px] max-w-full sm:max-w-[280px]"
-                      />
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => copyText('pack', exportMarkdown)}
-                          className="rounded-lg bevel-btn-primary text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                        >
-                          {copiedKey === 'pack' ? (
-                            <Check className="w-3.5 h-3.5" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                          {copiedKey === 'pack' ? 'Copied' : 'Copy Pack'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            downloadMarkdown(
-                              `agent-colab-${exportTarget}-${selectedSlug || 'overview'}.md`,
-                              exportMarkdown
-                            )
-                          }
-                          className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 saas-transition"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          Download .md
-                        </button>
-                      </div>
+                    <div
+                      role="tablist"
+                      aria-label="Export target"
+                      className="inline-flex rounded-[10px] bevel-well p-1 gap-1"
+                    >
+                      {(['claude', 'gemini'] as const).map((t) => {
+                        const active = exportTarget === t;
+                        return (
+                          <button
+                            key={t}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setExportTarget(t)}
+                            className={`rounded-[7px] px-3.5 py-1.5 text-xs font-medium saas-transition ${
+                              active
+                                ? 'bevel-pill-active text-[#f2f4f7]'
+                                : 'border border-transparent text-[#7d838c] hover:text-[#f2f4f7]'
+                            }`}
+                          >
+                            {t === 'claude' ? 'Claude Chat' : 'Gemini Web / Gems'}
+                          </button>
+                        );
+                      })}
                     </div>
-
-                    <pre className="mt-4 max-h-[420px] min-w-0 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words rounded-2xl bg-[#111315] border border-[#25282c] p-4 font-mono text-xs leading-relaxed text-[#d1d5db]">
-                      {exportMarkdown || 'Generating context pack...'}
-                    </pre>
                   </div>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <BevelSelect
+                      ariaLabel="Context Pack Project"
+                      variant="toolbar"
+                      value={selectedSlug}
+                      onChange={(val) => setSelectedSlug(val)}
+                      options={[
+                        { value: '', label: 'All Projects Overview' },
+                        ...projects.map((p) => ({
+                          value: p.slug,
+                          label: `Project: ${p.name}`,
+                        })),
+                      ]}
+                      className="min-w-[200px] max-w-full sm:max-w-[280px]"
+                    />
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyText('pack', exportMarkdown)}
+                        className="rounded-lg bevel-btn-primary text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      >
+                        {copiedKey === 'pack' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedKey === 'pack' ? 'Copied' : 'Copy Pack'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadMarkdown(
+                            `agent-colab-${exportTarget}-${selectedSlug || 'overview'}.md`,
+                            exportMarkdown
+                          )
+                        }
+                        className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 saas-transition"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Download .md
+                      </button>
+                    </div>
+                  </div>
+
+                  <pre className="mt-4 max-h-[420px] min-w-0 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words rounded-[10px] bevel-well p-4 font-mono text-xs leading-relaxed text-[#d1d5db]">
+                    {exportMarkdown || 'Generating context pack...'}
+                  </pre>
                 </div>
               </div>
             )}
@@ -2159,7 +2136,7 @@ export default function App() {
             {/* VIEW 5: SMART VAULT SEARCH (FTS5)                             */}
             {/* ============================================================= */}
             {view === 'search' && (
-              <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-4">
+              <div className="bevel-card rounded-[14px] p-5 space-y-4">
                 <div>
                   <h1 className="text-xl font-bold text-[#f2f4f7]">Smart Vault Search (SQLite FTS5)</h1>
                   <p className="text-xs text-[#8b929c]">
@@ -2176,25 +2153,25 @@ export default function App() {
                     className="w-full rounded-[10px] bevel-well pl-11 pr-4 py-3 text-sm text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
                   />
                 </div>
-                <div className="bevel-card rounded-xl p-4 shadow-sm">
+                <div className="border-t border-[#32353b]">
                   {searchResults.length === 0 ? (
-                    <p className="text-xs text-[#8b929c] py-4 text-center">
+                    <p className="text-xs text-[#8b929c] py-6 text-center">
                       {searchQuery
                         ? `No matches for "${searchQuery}".`
                         : 'Start typing above to search across your entire Vault.'}
                     </p>
                   ) : (
-                    <ul className="divide-y divide-[#25282c]">
+                    <ul className="divide-y divide-[#32353b]">
                       {searchResults.map((r) => (
                         <li key={r.id} className="py-3">
                           <button
                             type="button"
                             onClick={() => openSearchResult(r)}
-                            className="w-full rounded-lg p-1.5 -m-1.5 text-left hover:bg-[#232526] saas-transition"
+                            className="w-full rounded-lg p-2 -m-2 text-left hover:bg-[#2e3032] saas-transition"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-sm font-bold text-[#f2f4f7]">{r.title}</span>
-                              <span className="rounded-lg bg-[#191b1d] border border-[#25282c] px-2.5 py-0.5 text-[11px] font-semibold text-[#a1a7b0]">
+                              <span className="rounded-lg bevel-well px-2.5 py-0.5 text-[11px] font-semibold text-[#a1a7b0]">
                                 {r.type}
                               </span>
                             </div>
@@ -2214,10 +2191,10 @@ export default function App() {
             {/* VIEW 6: USER PROFILE & GLOBAL AGENT RULES                     */}
             {/* ============================================================= */}
             {view === 'profile' && (
-              <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-4">
+              <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h1 className="text-xl font-bold text-[#f2f4f7]">
+                    <h1 className="text-2xl font-bold tracking-tight text-[#f2f4f7]">
                       User Profile & Global Agent Rules
                     </h1>
                     <p className="text-xs text-[#8b929c]">
@@ -2234,7 +2211,7 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bevel-card rounded-xl p-4 shadow-sm">
+                  <div className="bevel-card rounded-[14px] p-5">
                     <label className="block text-xs font-bold text-[#d1d5db] mb-2">
                       profile/user.md
                     </label>
@@ -2245,7 +2222,7 @@ export default function App() {
                       className="w-full rounded-[10px] bevel-well p-3 font-mono text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
                     />
                   </div>
-                  <div className="bevel-card rounded-xl p-4 shadow-sm">
+                  <div className="bevel-card rounded-[14px] p-5">
                     <label className="block text-xs font-bold text-[#d1d5db] mb-2">
                       profile/global-rules.md
                     </label>
@@ -2259,7 +2236,7 @@ export default function App() {
                 </div>
 
                 {/* Multi-Persona Profiles (for multi-profile Hermes & multi-device setups) */}
-                <div className="pt-4 border-t border-[#25282c] space-y-3">
+                <section className="space-y-3">
                   <div>
                     <h2 className="text-base font-bold text-[#f2f4f7]">
                       Multi-Persona Profiles ({personas.length})
@@ -2271,10 +2248,10 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                     <form
                       onSubmit={(e) => void handleSavePersona(e)}
-                      className="lg:col-span-5 bevel-card rounded-xl p-4 shadow-sm space-y-2.5"
+                      className="lg:col-span-5 self-start bevel-card rounded-[14px] p-5 space-y-2.5"
                     >
                       <input
                         type="text"
@@ -2298,14 +2275,14 @@ export default function App() {
                       </button>
                     </form>
 
-                    <div className="lg:col-span-7 bevel-card rounded-xl p-4 shadow-sm">
+                    <div className="lg:col-span-7 bevel-card rounded-[14px] p-5">
                       {personas.length === 0 ? (
                         <p className="text-xs text-[#8b929c] py-6 text-center">
                           No personas yet. Add one on the left (e.g. <code>work</code> or{' '}
                           <code>personal</code>) for multi-profile Hermes or multi-device setups.
                         </p>
                       ) : (
-                        <ul className="divide-y divide-[#25282c]">
+                        <ul className="divide-y divide-[#32353b]">
                           {personas.map((per) => (
                             <li key={per.name} className="py-3 flex items-start justify-between gap-3">
                               <div className="min-w-0">
@@ -2341,7 +2318,7 @@ export default function App() {
                       )}
                     </div>
                   </div>
-                </div>
+                </section>
               </div>
             )}
       </ShellLayout>

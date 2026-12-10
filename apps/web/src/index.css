@@ -391,7 +391,10 @@
 }
 :root[data-theme="light"] .border-\[\#25282c\],
 :root[data-theme="light"] .border-\[\#2e3136\],
-:root[data-theme="light"] .border-\[\#3c4047\] {
+:root[data-theme="light"] .border-\[\#32353b\],
+:root[data-theme="light"] .border-\[\#3c4047\],
+:root[data-theme="light"] .divide-\[\#25282c\] > :not(:last-child),
+:root[data-theme="light"] .divide-\[\#32353b\] > :not(:last-child) {
   border-color: var(--border-default) !important;
 }
 :root[data-theme="light"] .border-\[\#111315\] {
