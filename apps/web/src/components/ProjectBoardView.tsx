@@ -60,14 +60,30 @@ interface ProjectBoardViewProps {
   newNoteNext: string;
   onChangeNewNoteNext: (v: string) => void;
   onCreateNote: (e: FormEvent) => void;
+  requestedTab?: { tab: WorkspaceTab; key: number };
 }
 
 const STATUS_OPTIONS: ReadonlyArray<{ value: TaskItem['status']; label: string }> = [
   { value: 'todo', label: 'To Do' },
   { value: 'in_progress', label: 'In Progress' },
   { value: 'handoff', label: 'In Review' },
-  { value: 'blocked', label: 'Blocked' },
+  { value: 'blocked', label: 'Blocked (In Progress)' },
   { value: 'done', label: 'Done' },
+];
+
+const BOARD_COLUMNS: ReadonlyArray<{
+  id: KanbanColumnId;
+  title: string;
+  matches: (status: TaskItem['status']) => boolean;
+}> = [
+  { id: 'todo', title: 'To Do', matches: (status) => status === 'todo' },
+  {
+    id: 'in_progress',
+    title: 'In Progress',
+    matches: (status) => status === 'in_progress' || status === 'blocked',
+  },
+  { id: 'handoff', title: 'In Review', matches: (status) => status === 'handoff' },
+  { id: 'done', title: 'Done', matches: (status) => status === 'done' },
 ];
 
 function priorityStyle(priority: TaskItem['priority']): { bg: string; label: string } {
@@ -146,6 +162,7 @@ export function ProjectBoardView({
   newNoteNext,
   onChangeNewNoteNext,
   onCreateNote,
+  requestedTab,
 }: ProjectBoardViewProps) {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('board');
   const [addingInCol, setAddingInCol] = useState<KanbanColumnId | null>(null);
@@ -176,36 +193,35 @@ export function ProjectBoardView({
     };
   }, []);
 
-  const filteredTasks = useMemo(() => {
-    if (priorityFilter === 'all') return projectTasks;
-    return projectTasks.filter((t) => t.priority === priorityFilter);
-  }, [projectTasks, priorityFilter]);
+  useEffect(() => {
+    if (requestedTab) {
+      setActiveTab(requestedTab.tab);
+    }
+  }, [requestedTab?.key, requestedTab?.tab]);
+
+  useEffect(() => {
+    setPriorityFilter('all');
+    setAddingInCol(null);
+    setOpenMenuTaskId(null);
+    setExpandedTaskId(null);
+  }, [project?.slug]);
 
   const columns = useMemo(
     () =>
-      [
-        {
-          id: 'todo' as KanbanColumnId,
-          title: 'To Do',
-          tasks: filteredTasks.filter((t) => t.status === 'todo'),
-        },
-        {
-          id: 'in_progress' as KanbanColumnId,
-          title: 'In Progress',
-          tasks: filteredTasks.filter((t) => t.status === 'in_progress' || t.status === 'blocked'),
-        },
-        {
-          id: 'handoff' as KanbanColumnId,
-          title: 'In Review',
-          tasks: filteredTasks.filter((t) => t.status === 'handoff'),
-        },
-        {
-          id: 'done' as KanbanColumnId,
-          title: 'Done',
-          tasks: filteredTasks.filter((t) => t.status === 'done'),
-        },
-      ] as const,
-    [filteredTasks]
+      BOARD_COLUMNS.map((col) => {
+        const columnTasks = projectTasks.filter((t) => col.matches(t.status));
+        const tasks =
+          priorityFilter === 'all'
+            ? columnTasks
+            : columnTasks.filter((t) => t.priority === priorityFilter);
+        return {
+          id: col.id,
+          title: col.title,
+          tasks,
+          unfilteredCount: columnTasks.length,
+        };
+      }),
+    [projectTasks, priorityFilter]
   );
 
   function handleDragStart(e: DragEvent<HTMLElement>, task: TaskItem) {
@@ -335,7 +351,7 @@ export function ProjectBoardView({
               <div
                 role="menu"
                 aria-label="Move task to status"
-                className="absolute right-0 top-8 z-30 w-40 rounded-[10px] bevel-card p-1.5 shadow-2xl"
+                className="absolute right-0 top-8 z-30 w-48 rounded-[10px] bevel-card p-1.5 shadow-2xl"
               >
                 <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#7d838c]">
                   Move to
@@ -373,10 +389,12 @@ export function ProjectBoardView({
           onClick={() => setExpandedTaskId(isExpanded ? null : t.id)}
           className="block w-full text-left"
         >
-          <h3 className="text-[14px] font-semibold leading-snug text-[#f2f4f7]">{t.title}</h3>
+          <h3 className="text-[14px] font-semibold leading-snug text-[#f2f4f7] break-words">
+            {t.title}
+          </h3>
           {excerpt && (
             <p
-              className={`mt-1.5 text-xs leading-relaxed text-[#a1a7b0] ${
+              className={`mt-1.5 text-xs leading-relaxed text-[#a1a7b0] break-words ${
                 isExpanded ? '' : 'line-clamp-2'
               }`}
             >
@@ -467,7 +485,7 @@ export function ProjectBoardView({
           </button>
         </div>
 
-        {/* Sub-row: Connected Agents + Privacy Toggle + Right Toolbar Controls */}
+        {/* Sub-row: Connected Agents + Permission Status Pill + Right Toolbar Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             {connectedAgents.length > 0 ? (
@@ -496,29 +514,19 @@ export function ProjectBoardView({
             <button
               type="button"
               onClick={() => setActiveTab('context')}
-              title="Configure workspace coding access in Context"
-              className="inline-flex items-center gap-2 text-xs text-[#a1a7b0] hover:text-[#f2f4f7] saas-transition"
+              title="Configure workspace coding permission in Context"
+              className="rounded-[8px] bevel-btn-dark px-2.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 text-[#f2f4f7] saas-transition"
             >
               <Lock className="h-3.5 w-3.5 text-[#7d838c]" aria-hidden="true" />
-              <span className="font-medium text-[#f2f4f7]">
+              <span>
+                Permission:{' '}
                 {codingAccessDraft === 'full'
                   ? 'Full Access'
                   : codingAccessDraft === 'read-only'
                     ? 'Read-Only'
-                    : 'Private'}
+                    : 'Context Only'}
               </span>
-              <span
-                aria-hidden="true"
-                className={`relative inline-flex h-5 w-9 items-center rounded-full p-0.5 saas-transition ${
-                  codingAccessDraft === 'disabled' ? 'bevel-toggle-off' : 'bevel-toggle-on'
-                }`}
-              >
-                <span
-                  className={`h-3.5 w-3.5 rounded-full bevel-toggle-knob saas-transition ${
-                    codingAccessDraft === 'disabled' ? 'translate-x-0' : 'translate-x-4'
-                  }`}
-                />
-              </span>
+              <Edit3 className="h-3 w-3 opacity-70" aria-hidden="true" />
             </button>
           </div>
 
@@ -557,35 +565,34 @@ export function ProjectBoardView({
             </div>
 
             {activeTab === 'board' && (
-              <div className="inline-flex items-center gap-1.5 rounded-[9px] bevel-btn-dark px-2.5 py-1.5">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#a1a7b0]" aria-hidden="true" />
-                <select
-                  aria-label="Filter tasks by priority"
-                  value={priorityFilter}
-                  onChange={(e) =>
-                    setPriorityFilter(e.target.value as 'all' | 'high' | 'medium' | 'low')
-                  }
-                  className="bg-transparent text-xs font-medium text-[#f2f4f7] focus:outline-none"
-                >
-                  <option value="all" className="bg-[#1a1c1e]">All Priority</option>
-                  <option value="high" className="bg-[#1a1c1e]">High</option>
-                  <option value="medium" className="bg-[#1a1c1e]">Medium</option>
-                  <option value="low" className="bg-[#1a1c1e]">Low</option>
-                </select>
-              </div>
-            )}
+              <>
+                <div className="inline-flex items-center gap-1.5 rounded-[9px] bevel-btn-dark px-2.5 py-1.5">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#a1a7b0]" aria-hidden="true" />
+                  <select
+                    aria-label="Filter tasks by priority"
+                    value={priorityFilter}
+                    onChange={(e) =>
+                      setPriorityFilter(e.target.value as 'all' | 'high' | 'medium' | 'low')
+                    }
+                    className="bg-transparent text-xs font-medium text-[#f2f4f7] focus:outline-none"
+                  >
+                    <option value="all" className="bg-[#1a1c1e]">All Priority</option>
+                    <option value="high" className="bg-[#1a1c1e]">High</option>
+                    <option value="medium" className="bg-[#1a1c1e]">Medium</option>
+                    <option value="low" className="bg-[#1a1c1e]">Low</option>
+                  </select>
+                </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('board');
-                setAddingInCol('todo');
-              }}
-              className="inline-flex items-center gap-1.5 rounded-[9px] bevel-btn-dark px-3 py-1.5 text-xs font-medium text-[#f2f4f7] saas-transition"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add Task</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => setAddingInCol('todo')}
+                  className="inline-flex items-center gap-1.5 rounded-[9px] bevel-btn-dark px-3 py-1.5 text-xs font-medium text-[#f2f4f7] saas-transition"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Task</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"
@@ -603,7 +610,7 @@ export function ProjectBoardView({
       {/* TAB 1: 4-COLUMN KANBAN BOARD */}
       {activeTab === 'board' && (
         <div className="overflow-x-auto pb-2 -mx-1 px-1">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start min-w-0 xl:min-w-[1040px]">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start min-w-0">
             {columns.map((col) => {
               const isDropTarget = dragOverCol === col.id;
               return (
@@ -621,7 +628,7 @@ export function ProjectBoardView({
                     }
                   }}
                   onDrop={(e) => handleDrop(e, col.id)}
-                  className={`flex flex-col space-y-3 rounded-[14px] transition-colors ${
+                  className={`flex min-w-0 flex-col space-y-3 rounded-[14px] transition-colors ${
                     isDropTarget ? 'bg-[#191b1d]/80 ring-1 ring-[#ffee98]/50 p-1.5 -m-1.5' : ''
                   }`}
                 >
@@ -701,8 +708,8 @@ export function ProjectBoardView({
                     </form>
                   )}
 
-                  {/* Sculpted New Task Empty Card — appears ONLY in columns with 0 tasks */}
-                  {col.tasks.length === 0 && addingInCol !== col.id && (
+                  {/* Sculpted New Task Empty Card — appears ONLY when the column truly has 0 tasks */}
+                  {col.unfilteredCount === 0 && addingInCol !== col.id && (
                     <div className="rounded-[14px] bevel-card p-4 space-y-4">
                       <div
                         aria-hidden="true"
@@ -743,6 +750,22 @@ export function ProjectBoardView({
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Add New Task</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Filtered-empty notice — tasks exist in column, hidden by priorityFilter */}
+                  {col.tasks.length === 0 && col.unfilteredCount > 0 && (
+                    <div className="rounded-[14px] border border-dashed border-[#2e3136] bg-[#191b1d] p-4 text-center space-y-2.5">
+                      <p className="text-xs text-[#a1a7b0]">
+                        No {priorityFilter} priority tasks in {col.title}.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPriorityFilter('all')}
+                        className="inline-flex items-center justify-center rounded-[8px] bevel-btn-dark px-3 py-1.5 text-xs font-medium text-[#f2f4f7] saas-transition"
+                      >
+                        Clear Priority Filter
                       </button>
                     </div>
                   )}

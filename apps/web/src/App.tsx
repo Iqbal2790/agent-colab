@@ -46,8 +46,24 @@ import { ProjectBoardView } from './components/ProjectBoardView';
 
 type ViewId = 'dashboard' | 'agents' | 'collab' | 'sync' | 'credentials' | 'bridge' | 'search' | 'profile';
 
+function renderHighlightedSnippet(snippet: string) {
+  return snippet.split(/(\[[^[\]]+\])/g).map((part, idx) => {
+    if (part.startsWith('[') && part.endsWith(']') && part.length > 2) {
+      return (
+        <mark key={idx} className="rounded bg-[#ffee98]/20 px-0.5 text-[#ffee98]">
+          {part.slice(1, -1)}
+        </mark>
+      );
+    }
+    return part;
+  });
+}
+
 export default function App() {
   const [view, setView] = useState<ViewId>('collab');
+  const [boardTabRequest, setBoardTabRequest] = useState<
+    { tab: 'board' | 'context' | 'handoffs'; key: number } | undefined
+  >(undefined);
   const [newProjectModal, setNewProjectModal] = useState(false);
   const [connectorUrl, setConnectorUrl] = useState(() =>
     typeof window !== 'undefined' ? `${window.location.origin}/mcp` : 'http://127.0.0.1:4242/mcp'
@@ -194,6 +210,17 @@ export default function App() {
   useEffect(() => {
     void loadProject(selectedSlug);
   }, [selectedSlug]);
+
+  useEffect(() => {
+    if (!newProjectModal) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setNewProjectModal(false);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [newProjectModal]);
 
   useEffect(() => {
     if (view === 'bridge') {
@@ -549,7 +576,30 @@ export default function App() {
       : '';
 
   function openView(next: ViewId) {
+    if (next !== 'collab') {
+      setBoardTabRequest(undefined);
+    }
     setView(next);
+  }
+
+  function openSearchResult(r: SearchResult) {
+    if (r.projectSlug) {
+      setSelectedSlug(r.projectSlug);
+    }
+    const resultType: string = r.type;
+    if (resultType === 'note') {
+      setBoardTabRequest({ tab: 'handoffs', key: Date.now() });
+      openView('collab');
+    } else if (resultType === 'task' || resultType === 'project') {
+      setBoardTabRequest({ tab: 'board', key: Date.now() });
+      openView('collab');
+    } else if (resultType === 'skill') {
+      openView('sync');
+    } else if (resultType === 'profile' || resultType === 'rules' || resultType === 'persona') {
+      openView('profile');
+    } else {
+      openView('dashboard');
+    }
   }
 
   const selectedProject = projects.find((p) => p.slug === selectedSlug);
@@ -558,6 +608,7 @@ export default function App() {
     <>
       <ShellLayout
         view={view}
+        isLoading={isLoading}
         onSelectView={openView}
         projects={projects}
         allTasks={allTasks}
@@ -566,7 +617,7 @@ export default function App() {
         onOpenNewProject={() => setNewProjectModal(true)}
         onQuickSearch={(q) => {
           setSearchQuery(q);
-          setView('search');
+          openView('search');
           void handleSearch(q);
         }}
         onRefresh={() => void loadAll()}
@@ -589,8 +640,8 @@ export default function App() {
             {view === 'dashboard' && (
               <div className="space-y-5">
                 {/* Hero Header Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-                  <div>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
+                  <div className="min-w-0">
                     <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#f2f4f7]">
                       Agent Colab Hub
                     </h1>
@@ -599,11 +650,11 @@ export default function App() {
                       Claude Code, OpenClaw, Cursor & Web AI.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => openView('search')}
-                      className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2.5 text-xs font-medium flex items-center gap-2 saas-transition"
+                      className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2.5 text-xs font-medium flex items-center gap-2 shrink-0 whitespace-nowrap saas-transition"
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5 text-[#a1a7b0]" />
                       <span>Search Vault</span>
@@ -611,7 +662,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => openView('bridge')}
-                      className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2.5 text-xs font-medium flex items-center gap-2 saas-transition"
+                      className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2.5 text-xs font-medium flex items-center gap-2 shrink-0 whitespace-nowrap saas-transition"
                     >
                       <Download className="w-3.5 h-3.5 text-[#a1a7b0]" />
                       <span>Export Pack</span>
@@ -619,7 +670,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setNewProjectModal(true)}
-                      className="rounded-[9px] bevel-btn-primary px-5 py-2.5 text-xs font-medium flex items-center gap-1.5 saas-transition"
+                      className="rounded-[9px] bevel-btn-primary px-5 py-2.5 text-xs font-medium flex items-center gap-1.5 shrink-0 whitespace-nowrap saas-transition"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>New Project</span>
@@ -630,20 +681,21 @@ export default function App() {
                 {/* 2-Column Asymmetric Grid matching HeroesIQ rhythm */}
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
                   {/* LEFT COLUMN (5 cols): Active Project Context + Agent Adapter Cards */}
-                  <div className="xl:col-span-5 space-y-5">
+                  <div className="xl:col-span-5 min-w-0 space-y-5">
                     {/* Summary / Context Card */}
                     <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                      <div className="flex items-center justify-between gap-2 mb-4">
-                        <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div className="min-w-[120px] flex-1">
                           <h2 className="text-[15px] font-bold text-[#f2f4f7]">Project Context</h2>
                           <p className="text-xs text-[#8b929c]">
                             Shared Markdown loaded by every connected agent.
                           </p>
                         </div>
                         <select
+                          aria-label="Project Context"
                           value={selectedSlug}
                           onChange={(e) => setSelectedSlug(e.target.value)}
-                          className="rounded-[9px] bevel-btn-dark px-3.5 py-1.5 text-xs font-medium text-[#f2f4f7] focus:outline-none"
+                          className="min-w-[190px] max-w-[260px] truncate rounded-[9px] bevel-btn-dark px-3.5 py-1.5 text-xs font-medium text-[#f2f4f7] focus:outline-none"
                         >
                           {projects.length === 0 && (
                             <option value="" className="bg-[#1a1c1e]">
@@ -833,7 +885,7 @@ export default function App() {
                   </div>
 
                   {/* RIGHT COLUMN (7 cols): 3-Card Status Strip + Handoff Activity Table */}
-                  <div className="xl:col-span-7 space-y-5">
+                  <div className="xl:col-span-7 min-w-0 space-y-5">
                     {/* 3-Card Activity & Network Strip */}
                     <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
                       <div className="flex items-center justify-between mb-4">
@@ -926,8 +978,8 @@ export default function App() {
 
                     {/* Recent Handoff Notes & Activity Table */}
                     <div className="bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <div className="min-w-0">
                           <h2 className="text-[15px] font-bold text-[#f2f4f7]">
                             Recent Agent Handoffs
                           </h2>
@@ -937,8 +989,11 @@ export default function App() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => openView('collab')}
-                          className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-3.5 py-1.5 text-xs font-medium saas-transition"
+                          onClick={() => {
+                            setBoardTabRequest({ tab: 'handoffs', key: Date.now() });
+                            openView('collab');
+                          }}
+                          className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-3.5 py-1.5 text-xs font-medium shrink-0 whitespace-nowrap saas-transition"
                         >
                           + Add Note
                         </button>
@@ -960,38 +1015,54 @@ export default function App() {
                           </div>
                         ) : (
                           <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
+                            <table className="w-full min-w-[460px] sm:min-w-0 table-fixed text-left text-xs">
                               <thead className="border-b border-[#25282c] text-[11px] text-[#7d838c] font-semibold">
                                 <tr>
-                                  <th className="py-3 px-4">Agent & Note</th>
-                                  <th className="py-3 px-4">Project</th>
-                                  <th className="py-3 px-4">Next Steps</th>
-                                  <th className="py-3 px-4 text-right">Time</th>
+                                  <th className="py-3 px-3">Agent &amp; Note</th>
+                                  <th className="py-3 px-3 w-[116px]">Project</th>
+                                  <th className="py-3 px-3 w-[96px]">Author</th>
+                                  <th className="py-3 px-3 w-[100px] whitespace-nowrap text-right">
+                                    Time
+                                  </th>
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-[#25282c]">
                                 {allNotes.slice(0, 6).map((note) => (
                                   <tr
                                     key={note.id}
-                                    className="hover:bg-[#111315] border border-[#25282c]/70 saas-transition"
+                                    className="hover:bg-[#111315] saas-transition"
                                   >
-                                    <td className="py-3 px-4">
-                                      <p className="font-semibold text-[#f2f4f7]">{note.title}</p>
-                                      <p className="text-[11px] text-[#8b929c] line-clamp-1">
+                                    <td className="py-3 px-3 min-w-0">
+                                      <p
+                                        className="font-semibold text-[#f2f4f7] truncate"
+                                        title={note.title}
+                                      >
+                                        {note.title}
+                                      </p>
+                                      <p
+                                        className="text-[11px] text-[#8b929c] truncate"
+                                        title={note.summary}
+                                      >
                                         {note.summary}
                                       </p>
                                     </td>
-                                    <td className="py-3 px-4">
-                                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2e3032] text-[#ffee98] px-2.5 py-0.5 font-semibold text-[11px]">
+                                    <td className="py-3 px-3">
+                                      <span
+                                        title={note.projectSlug}
+                                        className="inline-block max-w-full truncate align-middle rounded-full bg-[#2e3032] text-[#ffee98] px-2.5 py-0.5 font-semibold text-[11px]"
+                                      >
                                         {note.projectSlug}
                                       </span>
                                     </td>
-                                    <td className="py-3 px-4">
-                                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#383e37] text-[#a5d99e] px-2.5 py-0.5 font-semibold text-[11px]">
+                                    <td className="py-3 px-3">
+                                      <span
+                                        title={note.authorAgent}
+                                        className="inline-block max-w-full truncate align-middle rounded-full bg-[#383e37] text-[#a5d99e] px-2.5 py-0.5 font-semibold text-[11px]"
+                                      >
                                         {note.authorAgent}
                                       </span>
                                     </td>
-                                    <td className="py-3 px-4 text-right text-[#8b929c] whitespace-nowrap">
+                                    <td className="py-3 px-3 text-right text-[#8b929c] whitespace-nowrap">
                                       {new Date(note.createdAt).toLocaleDateString()}
                                     </td>
                                   </tr>
@@ -1142,7 +1213,7 @@ export default function App() {
                                       </h3>
                                       {ag.clientVersion && (
                                         <span className="text-[11px] font-mono text-[#7d838c]">
-                                          v{ag.clientVersion}
+                                          v{ag.clientVersion.replace(/^v+/i, '')}
                                         </span>
                                       )}
                                     </div>
@@ -1166,7 +1237,9 @@ export default function App() {
                                     via: {ag.via}
                                   </span>
                                   <span className="rounded-lg bg-[#111315] border border-[#25282c] text-[#d1d5db] px-2.5 py-0.5 font-semibold">
-                                    {ag.requestCount} requests
+                                    {ag.requestCount === 1
+                                      ? '1 request'
+                                      : `${ag.requestCount} requests`}
                                   </span>
                                   {ag.persona && (
                                     <span className="rounded-full bg-[#2e3032] text-[#ffee98] px-2.5 py-0.5 font-semibold">
@@ -1272,6 +1345,7 @@ export default function App() {
             {view === 'collab' && (
               <ProjectBoardView
                 isLoading={isLoading}
+                requestedTab={boardTabRequest}
                 project={selectedProject}
                 projectDetail={projectDetail}
                 projectTasks={projectTasks}
@@ -1320,8 +1394,8 @@ export default function App() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                   {/* Left: 1 Universal MCP Connector */}
-                  <div className="lg:col-span-7 bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-4">
-                    <div className="bevel-card rounded-xl p-5 shadow-sm space-y-4">
+                  <div className="lg:col-span-7 min-w-0 bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-4">
+                    <div className="bevel-card rounded-xl p-5 shadow-sm space-y-4 min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <h2 className="text-base font-bold text-[#f2f4f7]">
@@ -1367,7 +1441,7 @@ export default function App() {
                             type="text"
                             value={connectorUrl}
                             onChange={(e) => setConnectorUrl(e.target.value)}
-                            className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 font-mono text-xs text-[#f2f4f7] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30"
+                            className="w-full rounded-[9px] bevel-well px-3 py-2 font-mono text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
                           />
                         </div>
                         <div>
@@ -1379,7 +1453,7 @@ export default function App() {
                             value={connectorIdentity}
                             onChange={(e) => setConnectorIdentity(e.target.value)}
                             placeholder="e.g. antigravity@laptop or hermes:work"
-                            className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                            className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                           />
                         </div>
                         <div>
@@ -1391,7 +1465,7 @@ export default function App() {
                             value={connectorTags}
                             onChange={(e) => setConnectorTags(e.target.value)}
                             placeholder="e.g. work, backend"
-                            className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                            className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-2">
@@ -1401,11 +1475,17 @@ export default function App() {
                           <select
                             value={connectorPersona}
                             onChange={(e) => setConnectorPersona(e.target.value)}
-                            className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                            className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
                           >
-                            <option value="">None (global profile only)</option>
+                            <option className="bg-[#1a1c1e] text-[#f2f4f7]" value="">
+                              None (global profile only)
+                            </option>
                             {personas.map((per) => (
-                              <option key={per.name} value={per.name}>
+                              <option
+                                key={per.name}
+                                value={per.name}
+                                className="bg-[#1a1c1e] text-[#f2f4f7]"
+                              >
                                 {per.name}
                               </option>
                             ))}
@@ -1414,14 +1494,14 @@ export default function App() {
                       </div>
 
                       {/* Copyable Final URL */}
-                      <div className="rounded-xl bg-[#191b1d] border border-[#2e3136] text-[#f2f4f7] p-3.5 flex items-center justify-between gap-2">
-                        <code className="break-all font-mono text-[11px] text-emerald-300">
+                      <div className="rounded-xl bg-[#191b1d] border border-[#2e3136] text-[#f2f4f7] p-3.5 flex items-center justify-between gap-2 min-w-0">
+                        <code className="min-w-0 flex-1 break-all font-mono text-[11px] text-emerald-300">
                           {universalMcpUrl}
                         </code>
                         <button
                           type="button"
                           onClick={() => copyText('universal-url', universalMcpUrl)}
-                          className="shrink-0 rounded-[8px] bevel-btn-dark px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1 saas-transition"
+                          className="shrink-0 whitespace-nowrap rounded-[8px] bevel-btn-dark px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1 saas-transition"
                         >
                           {copiedKey === 'universal-url' ? (
                             <Check className="w-3.5 h-3.5 text-emerald-300" />
@@ -1433,15 +1513,15 @@ export default function App() {
                       </div>
 
                       {/* Copyable JSON / YAML Snippet */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold text-[#8b929c]">
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[#8b929c] min-w-0">
                             Universal {snippetFormat.toUpperCase()} Config Snippet
                           </span>
                           <button
                             type="button"
                             onClick={() => copyText('universal-snippet', universalSnippet)}
-                            className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-3 py-1.5 text-[11px] font-medium flex items-center gap-1 saas-transition"
+                            className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-3 py-1.5 text-[11px] font-medium flex items-center gap-1 whitespace-nowrap shrink-0 saas-transition"
                           >
                             {copiedKey === 'universal-snippet' ? (
                               <Check className="w-3 h-3" />
@@ -1451,7 +1531,7 @@ export default function App() {
                             {copiedKey === 'universal-snippet' ? 'Copied' : 'Copy Snippet'}
                           </button>
                         </div>
-                        <pre className="rounded-xl bg-[#111315] border border-[#25282c] p-3 font-mono text-[11px] text-[#f2f4f7] overflow-x-auto">
+                        <pre className="min-w-0 max-w-full rounded-xl bg-[#111315] border border-[#25282c] p-3 font-mono text-[11px] text-[#f2f4f7] overflow-x-auto">
                           {universalSnippet}
                         </pre>
                       </div>
@@ -1459,7 +1539,7 @@ export default function App() {
                   </div>
 
                   {/* Right: Auto-Detected Connected Agents Registry */}
-                  <div className="lg:col-span-5 bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-3">
+                  <div className="lg:col-span-5 min-w-0 bg-[#191b1d] border border-[#25282c] rounded-xl p-5 space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
                         <h2 className="text-[15px] font-bold text-[#f2f4f7]">
@@ -1471,7 +1551,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="bevel-card rounded-xl p-4 shadow-sm">
+                    <div className="bevel-card rounded-xl p-4 shadow-sm min-w-0">
                       {connectedAgents.length === 0 ? (
                         <div className="py-8 text-center">
                           <p className="text-xs font-semibold text-[#d1d5db]">
@@ -1493,7 +1573,7 @@ export default function App() {
                                   </span>
                                   {ag.clientVersion && (
                                     <span className="text-[10px] font-mono text-[#7d838c]">
-                                      v{ag.clientVersion}
+                                      v{ag.clientVersion.replace(/^v+/i, '')}
                                     </span>
                                   )}
                                   <span className="rounded-full bg-[#383e37] text-[#a5d99e] px-2 py-0.5 text-[10px] font-semibold">
@@ -1501,7 +1581,11 @@ export default function App() {
                                   </span>
                                 </div>
                                 <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] text-[#8b929c]">
-                                  <span>{ag.requestCount} reqs</span>
+                                  <span>
+                                    {ag.requestCount === 1
+                                      ? '1 request'
+                                      : `${ag.requestCount} requests`}
+                                  </span>
                                   {ag.persona && (
                                     <span className="rounded-full bg-[#2e3032] text-[#ffee98] px-2 py-0.5 font-semibold">
                                       persona:{ag.persona}
@@ -1663,14 +1747,14 @@ export default function App() {
                           value={credName}
                           onChange={(e) => setCredName(e.target.value)}
                           placeholder="Key slug (e.g. instabox)"
-                          className="rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                          className="rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                         />
                         <input
                           type="text"
                           value={credService}
                           onChange={(e) => setCredService(e.target.value)}
                           placeholder="Service (e.g. InstaBox)"
-                          className="rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                          className="rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                         />
                       </div>
                       <input
@@ -1678,7 +1762,7 @@ export default function App() {
                         value={credEnvVar}
                         onChange={(e) => setCredEnvVar(e.target.value)}
                         placeholder="Env var name (e.g. INSTABOX_API_KEY)"
-                        className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 font-mono text-xs text-[#f2f4f7] focus:outline-none"
+                        className="w-full rounded-[9px] bevel-well px-3 py-2 font-mono text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                       />
                       <input
                         type="password"
@@ -1686,21 +1770,21 @@ export default function App() {
                         value={credValue}
                         onChange={(e) => setCredValue(e.target.value)}
                         placeholder="Secret / API key value"
-                        className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 font-mono text-xs text-[#f2f4f7] focus:outline-none"
+                        className="w-full rounded-[9px] bevel-well px-3 py-2 font-mono text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                       />
                       <input
                         type="text"
                         value={credTags}
                         onChange={(e) => setCredTags(e.target.value)}
                         placeholder="Optional tag scope (e.g. work, infra)"
-                        className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                        className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                       />
                       <input
                         type="text"
                         value={credNotes}
                         onChange={(e) => setCredNotes(e.target.value)}
                         placeholder="Notes (optional)"
-                        className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                        className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                       />
                       <button
                         type="submit"
@@ -1728,8 +1812,8 @@ export default function App() {
                             const revealed = revealedSecrets[c.name];
                             return (
                               <li key={c.name} className="py-3.5 space-y-2">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div>
+                                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                  <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2 flex-wrap">
                                       <span className="text-sm font-bold text-[#f2f4f7]">
                                         {c.service}
@@ -1748,11 +1832,11 @@ export default function App() {
                                     </p>
                                   </div>
 
-                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                  <div className="flex items-center gap-1.5 flex-wrap shrink-0">
                                     <button
                                       type="button"
                                       onClick={() => void handleRevealCredential(c.name)}
-                                      className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-2.5 py-1 text-[11px] font-medium flex items-center gap-1 saas-transition"
+                                      className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-2.5 py-1 text-[11px] font-medium flex items-center gap-1 whitespace-nowrap saas-transition"
                                     >
                                       <Eye className="w-3 h-3" />
                                       {revealed ? 'Hide' : 'Reveal'}
@@ -1761,7 +1845,7 @@ export default function App() {
                                       <button
                                         type="button"
                                         onClick={() => copyText(`cred-${c.name}`, revealed)}
-                                        className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-2.5 py-1 text-[11px] font-medium saas-transition"
+                                        className="rounded-[8px] bevel-btn-dark text-[#f2f4f7] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap saas-transition"
                                       >
                                         {copiedKey === `cred-${c.name}` ? 'Copied' : 'Copy'}
                                       </button>
@@ -1769,7 +1853,7 @@ export default function App() {
                                     <button
                                       type="button"
                                       onClick={() => void handleToggleCredentialAccess(c)}
-                                      className={`rounded-[8px] bevel-chip px-2.5 py-1 text-[11px] font-semibold saas-transition ${
+                                      className={`rounded-[8px] bevel-chip px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap saas-transition ${
                                         c.allowAgentRead
                                           ? 'bg-[#383e37] text-[#a5d99e]'
                                           : 'bg-[#3a3d35] text-[#e5d88a]'
@@ -1780,7 +1864,7 @@ export default function App() {
                                     <button
                                       type="button"
                                       onClick={() => void handleDeleteCredential(c.name)}
-                                      className="rounded-[8px] bevel-chip bg-[#3b3638] hover:bg-[#4a3f42] text-[#f09b9b] px-2.5 py-1 text-[11px] font-semibold saas-transition"
+                                      className="rounded-[8px] bevel-chip bg-[#3b3638] hover:bg-[#4a3f42] text-[#f09b9b] px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap saas-transition"
                                     >
                                       Delete
                                     </button>
@@ -1807,8 +1891,8 @@ export default function App() {
             {/* ============================================================= */}
             {view === 'bridge' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-5">
-                  <div className="bevel-card text-[#f2f4f7] rounded-[14px] p-5">
+                <div className="lg:col-span-5 min-w-0">
+                  <div className="bevel-card text-[#f2f4f7] rounded-[14px] p-5 min-w-0">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#a1a7b0]">
                         On-Demand Public Tunnel
@@ -1900,18 +1984,18 @@ export default function App() {
                       </div>
                     ) : (
                       <div className="mt-4 space-y-3">
-                        <div className="rounded-xl bevel-card p-3 text-xs">
+                        <div className="rounded-xl bevel-card p-3 text-xs min-w-0">
                           <p className="text-[#a1a7b0] text-[11px]">
                             Remote MCP URL (Claude Chat & Gemini Web):
                           </p>
-                          <div className="mt-1 flex items-center justify-between gap-2">
-                            <code className="break-all text-emerald-300 text-[11px]">
+                          <div className="mt-1 flex items-center justify-between gap-2 min-w-0">
+                            <code className="min-w-0 flex-1 break-all text-emerald-300 text-[11px]">
                               {remoteMcpUrl}
                             </code>
                             <button
                               type="button"
                               onClick={() => copyText('mcp', remoteMcpUrl)}
-                              className="p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
                               title="Copy Remote MCP URL"
                             >
                               {copiedKey === 'mcp' ? (
@@ -1923,18 +2007,18 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bevel-card p-3 text-xs">
+                        <div className="rounded-xl bevel-card p-3 text-xs min-w-0">
                           <p className="text-[#a1a7b0] text-[11px]">
                             Base MCP URL + Bearer Token (Setelan Tambahan / Header):
                           </p>
-                          <div className="mt-1 flex items-center justify-between gap-2">
-                            <code className="break-all text-[#f2f4f7] text-[11px]">
+                          <div className="mt-1 flex items-center justify-between gap-2 min-w-0">
+                            <code className="min-w-0 flex-1 break-all text-[#f2f4f7] text-[11px]">
                               {tunnel.publicUrl}/mcp
                             </code>
                             <button
                               type="button"
                               onClick={() => copyText('mcp-base', `${tunnel.publicUrl}/mcp`)}
-                              className="p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
                               title="Copy Base MCP URL"
                             >
                               {copiedKey === 'mcp-base' ? (
@@ -1944,14 +2028,14 @@ export default function App() {
                               )}
                             </button>
                           </div>
-                          <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-white/10 pt-1.5">
-                            <code className="break-all text-amber-300 text-[11px]">
+                          <div className="mt-1.5 flex items-center justify-between gap-2 min-w-0 border-t border-white/10 pt-1.5">
+                            <code className="min-w-0 flex-1 break-all text-amber-300 text-[11px]">
                               Bearer {tunnel.token}
                             </code>
                             <button
                               type="button"
                               onClick={() => copyText('bearer', `Bearer ${tunnel.token}`)}
-                              className="p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
                               title="Copy Authorization Bearer Header"
                             >
                               {copiedKey === 'bearer' ? (
@@ -1963,16 +2047,18 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bevel-card p-3 text-xs">
+                        <div className="rounded-xl bevel-card p-3 text-xs min-w-0">
                           <p className="text-[#a1a7b0] text-[11px]">
                             Ephemeral Markdown Context URL (Fallback / Gems):
                           </p>
-                          <div className="mt-1 flex items-center justify-between gap-2">
-                            <code className="break-all text-[#f2f4f7] text-[11px]">{shareUrl}</code>
+                          <div className="mt-1 flex items-center justify-between gap-2 min-w-0">
+                            <code className="min-w-0 flex-1 break-all text-[#f2f4f7] text-[11px]">
+                              {shareUrl}
+                            </code>
                             <button
                               type="button"
                               onClick={() => copyText('share', shareUrl)}
-                              className="p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
+                              className="shrink-0 p-1.5 rounded-full bevel-card hover:bg-[#2e3032]/20"
                               title="Copy Ephemeral Share URL"
                             >
                               {copiedKey === 'share' ? (
@@ -1997,8 +2083,8 @@ export default function App() {
                 </div>
 
                 {/* Context Pack Generator */}
-                <div className="lg:col-span-7 bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
-                  <div className="bevel-card rounded-xl p-5 shadow-sm">
+                <div className="lg:col-span-7 min-w-0 bg-[#191b1d] border border-[#25282c] rounded-xl p-5">
+                  <div className="bevel-card rounded-xl p-5 shadow-sm min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h2 className="text-base font-bold text-[#f2f4f7]">
@@ -2040,11 +2126,17 @@ export default function App() {
                       <select
                         value={selectedSlug}
                         onChange={(e) => setSelectedSlug(e.target.value)}
-                        className="rounded-lg bg-[#111315] border border-[#25282c] px-3.5 py-2 text-xs font-semibold text-[#d1d5db]"
+                        className="min-w-0 max-w-full rounded-[9px] bevel-well px-3.5 py-2 text-xs font-semibold text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
                       >
-                        <option value="">All Projects Overview</option>
+                        <option className="bg-[#1a1c1e] text-[#f2f4f7]" value="">
+                          All Projects Overview
+                        </option>
                         {projects.map((p) => (
-                          <option key={p.slug} value={p.slug}>
+                          <option
+                            key={p.slug}
+                            value={p.slug}
+                            className="bg-[#1a1c1e] text-[#f2f4f7]"
+                          >
                             Project: {p.name}
                           </option>
                         ))}
@@ -2054,7 +2146,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => copyText('pack', exportMarkdown)}
-                          className="rounded-lg bevel-btn-primary text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5"
+                          className="rounded-lg bevel-btn-primary text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           {copiedKey === 'pack' ? (
                             <Check className="w-3.5 h-3.5" />
@@ -2071,7 +2163,7 @@ export default function App() {
                               exportMarkdown
                             )
                           }
-                          className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2 text-xs font-medium flex items-center gap-1.5 saas-transition"
+                          className="rounded-[9px] bevel-btn-dark text-[#f2f4f7] px-4 py-2 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 saas-transition"
                         >
                           <Download className="w-3.5 h-3.5" />
                           Download .md
@@ -2079,7 +2171,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <pre className="mt-4 max-h-[420px] overflow-auto rounded-2xl bg-[#111315] border border-[#25282c] p-4 font-mono text-xs leading-relaxed text-[#d1d5db]">
+                    <pre className="mt-4 max-h-[420px] min-w-0 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words rounded-2xl bg-[#111315] border border-[#25282c] p-4 font-mono text-xs leading-relaxed text-[#d1d5db]">
                       {exportMarkdown || 'Generating context pack...'}
                     </pre>
                   </div>
@@ -2121,10 +2213,7 @@ export default function App() {
                         <li key={r.id} className="py-3">
                           <button
                             type="button"
-                            onClick={() => {
-                              if (r.projectSlug) setSelectedSlug(r.projectSlug);
-                              openView('dashboard');
-                            }}
+                            onClick={() => openSearchResult(r)}
                             className="w-full text-left hover:text-[#ffee98]"
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -2133,7 +2222,9 @@ export default function App() {
                                 {r.type}
                               </span>
                             </div>
-                            <p className="text-xs text-[#8b929c] mt-1">{r.snippet}</p>
+                            <p className="text-xs text-[#8b929c] mt-1">
+                              {renderHighlightedSnippet(r.snippet)}
+                            </p>
                           </button>
                         </li>
                       ))}
@@ -2175,7 +2266,7 @@ export default function App() {
                       value={profileText}
                       onChange={(e) => setProfileText(e.target.value)}
                       rows={12}
-                      className="w-full rounded-xl bg-[#111315] border border-[#25282c] p-3 font-mono text-xs text-[#f2f4f7] focus:outline-none"
+                      className="w-full rounded-[10px] bevel-well p-3 font-mono text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
                     />
                   </div>
                   <div className="bevel-card rounded-xl p-4 shadow-sm">
@@ -2186,7 +2277,7 @@ export default function App() {
                       value={rulesText}
                       onChange={(e) => setRulesText(e.target.value)}
                       rows={12}
-                      className="w-full rounded-xl bg-[#111315] border border-[#25282c] p-3 font-mono text-xs text-[#f2f4f7] focus:outline-none"
+                      className="w-full rounded-[10px] bevel-well p-3 font-mono text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -2214,14 +2305,14 @@ export default function App() {
                         value={newPersonaName}
                         onChange={(e) => setNewPersonaName(e.target.value)}
                         placeholder="Persona name (e.g. work, personal)"
-                        className="w-full rounded-xl bg-[#111315] border border-[#25282c] px-3 py-2 text-xs text-[#f2f4f7] focus:outline-none"
+                        className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                       />
                       <textarea
                         value={newPersonaContent}
                         onChange={(e) => setNewPersonaContent(e.target.value)}
                         rows={5}
                         placeholder="Persona instructions, tone, or work-specific rules..."
-                        className="w-full rounded-xl bg-[#111315] border border-[#25282c] p-3 font-mono text-xs text-[#f2f4f7] focus:outline-none"
+                        className="w-full rounded-[10px] bevel-well p-3 font-mono text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
                       />
                       <button
                         type="submit"
