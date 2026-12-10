@@ -24,6 +24,7 @@ import type {
   TaskItem,
 } from '../api';
 import { pillColorFor } from './ShellLayout';
+import { BevelSelect } from './BevelSelect';
 
 type WorkspaceTab = 'board' | 'context' | 'handoffs';
 type KanbanColumnId = 'todo' | 'in_progress' | 'handoff' | 'done';
@@ -534,7 +535,7 @@ export function ProjectBoardView({
             <div
               role="tablist"
               aria-label="Project workspace views"
-              className="inline-flex items-center rounded-[10px] bevel-well p-1 gap-0.5"
+              className="inline-flex h-9 items-center rounded-[10px] bevel-well p-1 gap-0.5"
             >
               {(
                 [
@@ -551,7 +552,7 @@ export function ProjectBoardView({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tabId)}
-                    className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-xs font-medium saas-transition ${
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-xs font-medium saas-transition ${
                       active
                         ? 'bevel-pill-active text-[#f2f4f7]'
                         : 'border border-transparent text-[#a1a7b0] hover:text-[#f2f4f7]'
@@ -566,27 +567,25 @@ export function ProjectBoardView({
 
             {activeTab === 'board' && (
               <>
-                <div className="inline-flex items-center gap-1.5 rounded-[9px] bevel-btn-dark px-2.5 py-1.5">
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#a1a7b0]" aria-hidden="true" />
-                  <select
-                    aria-label="Filter tasks by priority"
-                    value={priorityFilter}
-                    onChange={(e) =>
-                      setPriorityFilter(e.target.value as 'all' | 'high' | 'medium' | 'low')
-                    }
-                    className="bg-transparent text-xs font-medium text-[#f2f4f7] focus:outline-none"
-                  >
-                    <option value="all" className="bg-[#1a1c1e]">All Priority</option>
-                    <option value="high" className="bg-[#1a1c1e]">High</option>
-                    <option value="medium" className="bg-[#1a1c1e]">Medium</option>
-                    <option value="low" className="bg-[#1a1c1e]">Low</option>
-                  </select>
-                </div>
+                <BevelSelect
+                  ariaLabel="Filter tasks by priority"
+                  variant="toolbar"
+                  value={priorityFilter}
+                  onChange={(val) => setPriorityFilter(val as 'all' | 'high' | 'medium' | 'low')}
+                  icon={<SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}
+                  options={[
+                    { value: 'all', label: 'All Priority' },
+                    { value: 'high', label: 'High' },
+                    { value: 'medium', label: 'Medium' },
+                    { value: 'low', label: 'Low' },
+                  ]}
+                  className="min-w-[134px]"
+                />
 
                 <button
                   type="button"
                   onClick={() => setAddingInCol('todo')}
-                  className="inline-flex items-center gap-1.5 rounded-[9px] bevel-btn-dark px-3 py-1.5 text-xs font-medium text-[#f2f4f7] saas-transition"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bevel-btn-dark px-3 text-xs font-medium text-[#f2f4f7] saas-transition"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Task</span>
@@ -599,7 +598,7 @@ export function ProjectBoardView({
               onClick={onRefresh}
               title="Refresh project"
               aria-label="Refresh project"
-              className="flex h-8 w-8 items-center justify-center rounded-[9px] bevel-btn-dark text-[#a1a7b0] hover:text-[#f2f4f7] saas-transition"
+              className="flex h-9 w-9 items-center justify-center rounded-[9px] bevel-btn-dark text-[#a1a7b0] hover:text-[#f2f4f7] saas-transition"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -832,22 +831,18 @@ export function ProjectBoardView({
                 <label htmlFor="coding-access-select" className="block text-xs text-[#a1a7b0] mb-1">
                   AI Coding Permission
                 </label>
-                <select
+                <BevelSelect
                   id="coding-access-select"
+                  ariaLabel="AI Coding Permission"
+                  variant="well"
                   value={codingAccessDraft}
-                  onChange={(e) => onChangeCodingAccessDraft(e.target.value as CodingAccessMode)}
-                  className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
-                >
-                  <option value="disabled" className="bg-[#1a1c1e]">
-                    Disabled (Context &amp; notes only)
-                  </option>
-                  <option value="read-only" className="bg-[#1a1c1e]">
-                    Read-Only (Read/search &amp; git diff)
-                  </option>
-                  <option value="full" className="bg-[#1a1c1e]">
-                    Full Access (Read/write &amp; commands)
-                  </option>
-                </select>
+                  onChange={(val) => onChangeCodingAccessDraft(val as CodingAccessMode)}
+                  options={[
+                    { value: 'disabled', label: 'Disabled (Context & notes only)' },
+                    { value: 'read-only', label: 'Read-Only (Read/search & git diff)' },
+                    { value: 'full', label: 'Full Access (Read/write & commands)' },
+                  ]}
+                />
               </div>
             </div>
 

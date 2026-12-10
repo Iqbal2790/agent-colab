@@ -412,7 +412,8 @@
 :root[data-theme="light"] .bg-\[\#383e37\] {
   background-color: #def7ec !important;
 }
-:root[data-theme="light"] .text-\[\#a5d99e\] {
+:root[data-theme="light"] .text-\[\#a5d99e\],
+:root[data-theme="light"] .text-\[\#a9ff9d\] {
   color: #03543f !important;
 }
 

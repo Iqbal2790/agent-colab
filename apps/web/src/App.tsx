@@ -43,6 +43,7 @@ import {
 } from './api';
 import { ShellLayout } from './components/ShellLayout';
 import { ProjectBoardView } from './components/ProjectBoardView';
+import { BevelSelect } from './components/BevelSelect';
 
 type ViewId = 'dashboard' | 'agents' | 'collab' | 'sync' | 'credentials' | 'bridge' | 'search' | 'profile';
 
@@ -691,23 +692,16 @@ export default function App() {
                             Shared Markdown loaded by every connected agent.
                           </p>
                         </div>
-                        <select
-                          aria-label="Project Context"
+                        <BevelSelect
+                          ariaLabel="Project Context"
+                          variant="toolbar"
+                          align="right"
                           value={selectedSlug}
-                          onChange={(e) => setSelectedSlug(e.target.value)}
-                          className="min-w-[190px] max-w-[260px] truncate rounded-[9px] bevel-btn-dark px-3.5 py-1.5 text-xs font-medium text-[#f2f4f7] focus:outline-none"
-                        >
-                          {projects.length === 0 && (
-                            <option value="" className="bg-[#1a1c1e]">
-                              No projects
-                            </option>
-                          )}
-                          {projects.map((p) => (
-                            <option key={p.slug} value={p.slug} className="bg-[#1a1c1e]">
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(val) => setSelectedSlug(val)}
+                          placeholder="No projects"
+                          options={projects.map((p) => ({ value: p.slug, label: p.name }))}
+                          className="min-w-[190px] max-w-[260px]"
+                        />
                       </div>
 
                       <div className="bevel-card rounded-xl p-4 shadow-sm">
@@ -1472,24 +1466,16 @@ export default function App() {
                           <label className="block text-[11px] font-semibold text-[#8b929c] mb-1">
                             Persona Profile (optional)
                           </label>
-                          <select
+                          <BevelSelect
+                            ariaLabel="Persona Profile"
+                            variant="well"
                             value={connectorPersona}
-                            onChange={(e) => setConnectorPersona(e.target.value)}
-                            className="w-full rounded-[9px] bevel-well px-3 py-2 text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
-                          >
-                            <option className="bg-[#1a1c1e] text-[#f2f4f7]" value="">
-                              None (global profile only)
-                            </option>
-                            {personas.map((per) => (
-                              <option
-                                key={per.name}
-                                value={per.name}
-                                className="bg-[#1a1c1e] text-[#f2f4f7]"
-                              >
-                                {per.name}
-                              </option>
-                            ))}
-                          </select>
+                            onChange={(val) => setConnectorPersona(val)}
+                            options={[
+                              { value: '', label: 'None (global profile only)' },
+                              ...personas.map((per) => ({ value: per.name, label: per.name })),
+                            ]}
+                          />
                         </div>
                       </div>
 
@@ -1952,25 +1938,19 @@ export default function App() {
                           >
                             Auto-Shutdown TTL
                           </label>
-                          <select
+                          <BevelSelect
                             id="tunnel-ttl-select"
-                            value={tunnelTtl}
-                            onChange={(e) => setTunnelTtl(Number(e.target.value))}
-                            className="w-full rounded-[9px] bevel-well px-3 py-2.5 text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
-                          >
-                            <option className="bg-[#1a1c1e] text-[#f2f4f7]" value={15}>
-                              15 minutes
-                            </option>
-                            <option className="bg-[#1a1c1e] text-[#f2f4f7]" value={30}>
-                              30 minutes
-                            </option>
-                            <option className="bg-[#1a1c1e] text-[#f2f4f7]" value={60}>
-                              1 hour
-                            </option>
-                            <option className="bg-[#1a1c1e] text-[#f2f4f7]" value={180}>
-                              3 hours
-                            </option>
-                          </select>
+                            ariaLabel="Auto-Shutdown TTL"
+                            variant="well"
+                            value={String(tunnelTtl)}
+                            onChange={(val) => setTunnelTtl(Number(val))}
+                            options={[
+                              { value: '15', label: '15 minutes' },
+                              { value: '30', label: '30 minutes' },
+                              { value: '60', label: '1 hour' },
+                              { value: '180', label: '3 hours' },
+                            ]}
+                          />
                         </div>
 
                         <button
@@ -2123,24 +2103,20 @@ export default function App() {
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <select
+                      <BevelSelect
+                        ariaLabel="Context Pack Project"
+                        variant="toolbar"
                         value={selectedSlug}
-                        onChange={(e) => setSelectedSlug(e.target.value)}
-                        className="min-w-0 max-w-full rounded-[9px] bevel-well px-3.5 py-2 text-xs font-semibold text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
-                      >
-                        <option className="bg-[#1a1c1e] text-[#f2f4f7]" value="">
-                          All Projects Overview
-                        </option>
-                        {projects.map((p) => (
-                          <option
-                            key={p.slug}
-                            value={p.slug}
-                            className="bg-[#1a1c1e] text-[#f2f4f7]"
-                          >
-                            Project: {p.name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => setSelectedSlug(val)}
+                        options={[
+                          { value: '', label: 'All Projects Overview' },
+                          ...projects.map((p) => ({
+                            value: p.slug,
+                            label: `Project: ${p.name}`,
+                          })),
+                        ]}
+                        className="min-w-[200px] max-w-full sm:max-w-[280px]"
+                      />
 
                       <div className="flex items-center gap-2">
                         <button
@@ -2457,16 +2433,18 @@ export default function App() {
                 <label htmlFor="new-proj-access" className="block text-xs font-medium text-[#a1a7b0] mb-1">
                   AI Coding Permission
                 </label>
-                <select
+                <BevelSelect
                   id="new-proj-access"
+                  ariaLabel="AI Coding Permission"
+                  variant="well"
                   value={newProjCodingAccess}
-                  onChange={(e) => setNewProjCodingAccess(e.target.value as CodingAccessMode)}
-                  className="w-full rounded-lg bevel-well px-3 py-2 text-xs text-[#f2f4f7] focus:border-[#3c4047] focus:outline-none"
-                >
-                  <option value="disabled">Disabled (Context &amp; notes only)</option>
-                  <option value="read-only">Read-Only (Read/search files &amp; git diff)</option>
-                  <option value="full">Full Access (Read/write/edit files &amp; run commands)</option>
-                </select>
+                  onChange={(val) => setNewProjCodingAccess(val as CodingAccessMode)}
+                  options={[
+                    { value: 'disabled', label: 'Disabled (Context & notes only)' },
+                    { value: 'read-only', label: 'Read-Only (Read/search files & git diff)' },
+                    { value: 'full', label: 'Full Access (Read/write/edit files & run commands)' },
+                  ]}
+                />
               </div>
               <div>
                 <label htmlFor="new-proj-desc" className="block text-xs font-medium text-[#a1a7b0] mb-1">
