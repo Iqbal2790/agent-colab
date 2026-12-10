@@ -50,7 +50,7 @@ function renderHighlightedSnippet(snippet: string) {
   return snippet.split(/(\[[^[\]]+\])/g).map((part, idx) => {
     if (part.startsWith('[') && part.endsWith(']') && part.length > 2) {
       return (
-        <mark key={idx} className="rounded bg-[#ffee98]/20 px-0.5 text-[#ffee98]">
+        <mark key={idx} className="fts-mark">
           {part.slice(1, -1)}
         </mark>
       );
@@ -2214,7 +2214,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => openSearchResult(r)}
-                            className="w-full text-left hover:text-[#ffee98]"
+                            className="w-full rounded-lg p-1.5 -m-1.5 text-left hover:bg-[#232526] saas-transition"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-sm font-bold text-[#f2f4f7]">{r.title}</span>

@@ -636,7 +636,7 @@ export function ProjectBoardView({
                   <div className="sticky top-0 z-10 flex items-center justify-between rounded-[10px] bevel-col-header px-3.5 py-2.5">
                     <div className="flex items-center gap-2">
                       <h2 className="text-[13px] font-semibold text-[#f2f4f7]">{col.title}</h2>
-                      <span className="rounded-full bg-[#26282c] px-2 py-0.5 font-mono text-[11px] text-[#a1a7b0]">
+                      <span className="rounded-full border border-[#2e3136] bg-[#26282c] px-2 py-0.5 font-mono text-[11px] text-[#a1a7b0]">
                         {col.tasks.length}
                       </span>
                     </div>
@@ -713,23 +713,23 @@ export function ProjectBoardView({
                     <div className="rounded-[14px] bevel-card p-4 space-y-4">
                       <div
                         aria-hidden="true"
-                        className="relative flex h-40 items-center justify-center overflow-hidden rounded-[11px] border border-[#2c2f34] bg-[#1b1d20] p-4"
+                        className="wireframe-stage relative flex h-40 items-center justify-center overflow-hidden rounded-[11px] p-4"
                       >
-                        <div className="relative grid w-full max-w-[210px] grid-cols-12 gap-2 rounded-[12px] border border-[#34383e] bg-[#222529] p-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <div className="wireframe-frame relative grid w-full max-w-[210px] grid-cols-12 gap-2 rounded-[12px] p-2.5">
                           <div className="col-span-4 space-y-2">
-                            <div className="h-7 rounded-[6px] border border-[#34383e] bg-[#2b2e33]" />
-                            <div className="-rotate-6 rounded-[6px] border border-[#454950] bg-gradient-to-b from-[#3a3e44] to-[#2d3036] p-1.5 shadow-[0_8px_16px_rgba(0,0,0,0.55)] space-y-1">
-                              <div className="h-1.5 w-3/4 rounded-full bg-[#6d727a]" />
-                              <div className="h-1.5 w-1/2 rounded-full bg-[#52565e]" />
+                            <div className="wireframe-tile h-7 rounded-[6px]" />
+                            <div className="wireframe-card-tilted -rotate-6 rounded-[6px] p-1.5 space-y-1">
+                              <div className="wireframe-line-strong h-1.5 w-3/4 rounded-full" />
+                              <div className="wireframe-line-mid h-1.5 w-1/2 rounded-full" />
                             </div>
                           </div>
-                          <div className="col-span-5 flex flex-col justify-end rounded-[7px] border border-[#3a3e45] bg-gradient-to-b from-[#2f3339] to-[#26292e] p-2 space-y-1.5">
-                            <div className="h-1.5 w-2/3 rounded-full bg-[#6d727a]" />
-                            <div className="h-1.5 w-full rounded-full bg-[#4a4e56]" />
-                            <div className="h-1.5 w-4/5 rounded-full bg-[#3e4249]" />
+                          <div className="wireframe-card-main col-span-5 flex flex-col justify-end rounded-[7px] p-2 space-y-1.5">
+                            <div className="wireframe-line-strong h-1.5 w-2/3 rounded-full" />
+                            <div className="wireframe-line-mid h-1.5 w-full rounded-full" />
+                            <div className="wireframe-line-muted h-1.5 w-4/5 rounded-full" />
                           </div>
                           <div className="col-span-3 flex flex-col justify-between gap-2">
-                            <div className="h-10 rounded-[6px] border border-[#34383e] bg-[#2a2d32]" />
+                            <div className="wireframe-tile h-10 rounded-[6px]" />
                             <div className="flex h-6 items-center justify-center rounded-[6px] bevel-btn-primary text-xs font-semibold">
                               +
                             </div>
