@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -13,7 +13,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Settings,
   Sun,
   Tag,
   User,
@@ -47,6 +46,7 @@ export function pillColorFor(index: number): string {
 interface ShellLayoutProps {
   view: ShellViewId;
   onSelectView: (next: ShellViewId) => void;
+  isLoading?: boolean;
   projects: ProjectSummary[];
   allTasks: TaskItem[];
   selectedSlug: string;
@@ -67,6 +67,7 @@ interface ShellLayoutProps {
 export function ShellLayout({
   view,
   onSelectView,
+  isLoading = false,
   projects,
   allTasks,
   selectedSlug,
@@ -88,10 +89,16 @@ export function ShellLayout({
   const [recentOpen, setRecentOpen] = useState(true);
   const [categoriesOpen, setCategoriesOpen] = useState(true);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark';
     return localStorage.getItem('agent-colab-theme') === 'light' ? 'light' : 'dark';
   });
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [view, selectedSlug]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -176,6 +183,15 @@ export function ShellLayout({
     { id: 'search', label: 'Vault Search (FTS5)', icon: Search },
   ];
 
+  const mobileNavItems: ReadonlyArray<{
+    id: ShellViewId;
+    label: string;
+    icon: typeof LayoutGrid;
+  }> = [
+    ...primaryRailItems,
+    { id: 'profile', label: 'User Profile & Global Rules', icon: User },
+  ];
+
   function handlePickProject(slug: string) {
     onSelectProject(slug);
     if (view !== 'collab' && view !== 'dashboard') {
@@ -227,13 +243,77 @@ export function ShellLayout({
               aria-label="Search projects or vault"
               className="w-full rounded-[9px] bevel-well py-2 pl-8 pr-11 text-xs text-[#f2f4f7] placeholder:text-[#7d838c] focus:border-[#3c4047] focus:outline-none"
             />
-            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] bevel-kbd px-1.5 py-0.5 font-mono text-[10px] text-[#a1a7b0]">
-              ⌘K
-            </kbd>
+            {sidebarQuery ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  setSidebarQuery('');
+                  const input = e.currentTarget.parentElement?.querySelector('input');
+                  if (input instanceof HTMLInputElement) {
+                    input.focus();
+                  }
+                }}
+                aria-label="Clear project search"
+                title="Clear project search"
+                className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-[6px] bevel-btn-dark text-[#a1a7b0] hover:text-[#f2f4f7] saas-transition"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            ) : (
+              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] bevel-kbd px-1.5 py-0.5 font-mono text-[10px] text-[#a1a7b0]">
+                ⌘K
+              </kbd>
+            )}
           </form>
+
+          {/* Active Category Filter Bar */}
+          {selectedTag !== null && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[9px] bevel-well px-2.5 py-1.5 text-xs">
+              <span className="truncate font-medium text-[#f2f4f7]">
+                <span className="mr-1 text-[#7d838c]">#</span>
+                {selectedTag}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedTag(null)}
+                aria-label="Clear category filter"
+                className="inline-flex shrink-0 items-center gap-1 rounded-[6px] bevel-btn-dark px-2 py-0.5 text-[11px] font-medium text-[#f2f4f7] saas-transition"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                <span>Clear</span>
+              </button>
+            </div>
+          )}
 
           {/* Scrollable Lists */}
           <div className="mt-4 flex-1 space-y-4 overflow-y-auto pr-0.5">
+            {/* Mobile-only View Switcher inside drawer */}
+            <div className="lg:hidden border-b border-[#25282c] pb-3 space-y-1">
+              <p className="px-1.5 text-[11px] font-medium text-[#7d838c]">Workspace</p>
+              {mobileNavItems.map(({ id, label, icon: Icon }) => {
+                const active = view === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      onSelectView(id);
+                      setMobileMenuOpen(false);
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex w-full items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-xs font-medium saas-transition ${
+                      active
+                        ? 'bevel-pill-active text-[#f2f4f7]'
+                        : 'border border-transparent text-[#a1a7b0] hover:bg-[#232526] hover:text-[#f2f4f7]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Recent Projects */}
             <div>
               <button
@@ -256,7 +336,11 @@ export function ShellLayout({
               {recentOpen && (
                 <div className="mt-1.5 space-y-0.5 border-l border-[#25282c] ml-2.5 pl-2">
                   {filteredProjects.length === 0 ? (
-                    <p className="px-2 py-2 text-xs text-[#7d838c]">No matching projects.</p>
+                    <p className="px-2 py-2 text-xs text-[#7d838c]">
+                      {isLoading && projects.length === 0
+                        ? 'Loading projects...'
+                        : 'No matching projects.'}
+                    </p>
                   ) : (
                     filteredProjects.map((p, idx) => {
                       const active = p.slug === selectedSlug && (view === 'collab' || view === 'dashboard');
@@ -360,29 +444,6 @@ export function ShellLayout({
                 )}
               </div>
             )}
-
-            {/* Mobile-only View Switcher inside drawer */}
-            <div className="lg:hidden border-t border-[#25282c] pt-3 space-y-1">
-              <p className="px-1.5 text-[11px] font-medium text-[#7d838c]">Workspace</p>
-              {primaryRailItems.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    onSelectView(id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium saas-transition ${
-                    view === id
-                      ? 'bg-[#2e3032] text-[#f2f4f7]'
-                      : 'text-[#a1a7b0] hover:bg-[#232526] hover:text-[#f2f4f7]'
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{label}</span>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -564,20 +625,11 @@ export function ShellLayout({
             title="User Profile & Global Rules"
             aria-label="User Profile & Global Rules"
             aria-current={view === 'profile' ? 'page' : undefined}
-            className={`flex h-9 w-9 items-center justify-center rounded-[10px] saas-transition ${
+            className={`mt-1 flex h-8 w-8 items-center justify-center rounded-full saas-transition ${
               view === 'profile'
                 ? 'bevel-rail-active text-[#f2f4f7]'
-                : 'border border-transparent text-[#7d838c] hover:bg-[#2c2f32] hover:text-[#f2f4f7]'
+                : 'bevel-btn-dark text-[#a1a7b0] hover:text-[#f2f4f7]'
             }`}
-          >
-            <Settings className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectView('profile')}
-            title="Profile"
-            aria-label="Profile"
-            className="mt-1 flex h-8 w-8 items-center justify-center rounded-full bevel-rail-active text-[#f2f4f7] saas-transition"
           >
             <User className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -604,7 +656,10 @@ export function ShellLayout({
       </aside>
 
       {/* PANE 3: MAIN WORKSPACE CANVAS */}
-      <main className="flex-1 min-w-0 overflow-y-auto bg-[#111315] px-4 py-4 sm:px-7 sm:py-5">
+      <main
+        ref={mainRef}
+        className="flex-1 min-w-0 overflow-y-auto bg-[#111315] px-4 py-4 sm:px-7 sm:py-5"
+      >
         {(statusMsg || errorMsg) && (
           <div
             role="status"
