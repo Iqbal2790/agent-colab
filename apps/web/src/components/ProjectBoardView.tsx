@@ -858,8 +858,8 @@ export function ProjectBoardView({
 
       {/* TAB 3: HANDOFF NOTES */}
       {activeTab === 'handoffs' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-5 rounded-[14px] bevel-card p-5 space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="lg:col-span-5 self-start rounded-[14px] bevel-card p-5 space-y-3">
             <h2 className="text-sm font-semibold text-[#f2f4f7]">Post Handoff Note</h2>
             <form onSubmit={onCreateNote} className="space-y-3">
               <div>
@@ -933,9 +933,9 @@ export function ProjectBoardView({
             ) : (
               projectNotes.map((n) => (
                 <article key={n.id} className="rounded-[14px] bevel-card p-4 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[#f2f4f7]">{n.title}</h3>
-                    <span className="rounded-[6px] bevel-date-chip px-2 py-0.5 font-mono text-[11px]">
+                    <span className="shrink-0 whitespace-nowrap rounded-[6px] bevel-date-chip px-2 py-0.5 font-mono text-[11px]">
                       {n.authorAgent}
                     </span>
                   </div>
